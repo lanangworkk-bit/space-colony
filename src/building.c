@@ -23,7 +23,7 @@ static const struct BuildingSpec BUILDING_SPECS[] = {
 
 static const struct BuildingSpec *getBuildingSpec(enum BuildingType type) {
     int count = (int)(sizeof(BUILDING_SPECS) / sizeof(BUILDING_SPECS[0]));
-    if (type < 0 || (int)type >= count) {
+    if ((int)type < 0 || (int)type >= count) {
         return NULL;
     }
     return &BUILDING_SPECS[type];

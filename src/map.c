@@ -47,7 +47,7 @@ int canBuildAt(const struct Game *game, int x, int y, enum BuildingType type) {
         return 0;
     }
 
-    if (type < HABITAT || type > RECREATION_CENTER) {
+    if ((int)type < (int)HABITAT || (int)type > (int)RECREATION_CENTER) {
         return 0;
     }
 

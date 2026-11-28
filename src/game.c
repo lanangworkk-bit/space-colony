@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <time.h>
 #include "game.h"
+#include "research.h"
 
 void initResources(struct Resources *resources) {
     if (resources == NULL) {
@@ -88,6 +89,7 @@ void initGame(struct Game *game) {
     initResources(&game->resources);
     initPopulation(game);
     initMap(game);
+    initTechnologies(game);
 }
 
 void printColonyStatus(const struct Game *game) {

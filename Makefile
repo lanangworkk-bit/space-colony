@@ -6,6 +6,10 @@ TEST_TARGET = test_engine
 ENGINE_SRCS = src/game.c \
               src/resource.c \
               src/population.c \
+              src/building.c \
+              src/map.c \
+              src/research.c \
+              src/exploration.c \
               src/event.c \
               src/save.c \
               src/statistics.c \

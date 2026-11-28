@@ -3,6 +3,10 @@
 #include "game.h"
 #include "resource.h"
 #include "population.h"
+#include "building.h"
+#include "map.h"
+#include "research.h"
+#include "exploration.h"
 #include "event.h"
 #include "save.h"
 #include "statistics.h"
@@ -18,6 +22,7 @@ static void testInitGame(void) {
     assert(g.resources.food == INITIAL_FOOD);
     assert(g.resources.water == INITIAL_WATER);
     assert(g.populationCount == STARTING_POPULATION);
+    assert(g.technologyCount == 6);
     assert(g.map[4][4].type == PLAIN);
     assert(g.map[4][4].buildingId == -1);
 
@@ -70,6 +75,36 @@ static void testPopulationSearchSortAndJobs(void) {
     int deadId = g.colonists[g.populationCount - 1].id;
     assert(assignColonistJob(&g, deadId, FARMER) == 0);
     printf("[PASS] testPopulationSearchSortAndJobs\n");
+}
+
+static void testWorldSystems(void) {
+    struct Game g;
+    initGame(&g);
+
+    assert(isValidCoord(4, 4) == 1);
+    assert(isValidCoord(10, 0) == 0);
+    assert(canBuildAt(&g, 4, 4, FARM) == 1);
+
+    assert(buildStructure(&g, FARM, 4, 4) == 1);
+    assert(g.buildingCount == 1);
+    assert(g.map[4][4].buildingId == 0);
+    assert(canBuildAt(&g, 4, 4, HABITAT) == 0);
+
+    int baseProd = g.buildings[0].production;
+    assert(upgradeBuilding(&g, 0) == 1);
+    assert(g.buildings[0].level == 2);
+    assert(g.buildings[0].production == baseProd + 8);
+
+    g.resources.researchPoints = 100;
+    assert(unlockTechnology(&g, 3) == 0);
+    assert(unlockTechnology(&g, 0) == 1);
+    assert(g.buildings[0].production == baseProd + 8 + 5);
+
+    struct ExplorationResult exp = exploreTile(&g, 2, 3);
+    assert(exp.success == 1);
+    assert(g.map[3][2].isExplored == 1);
+    assert(g.totalExplorations == 1);
+    printf("[PASS] testWorldSystems\n");
 }
 
 static void testEvents(void) {
@@ -139,6 +174,7 @@ int main(void) {
     testInitGame();
     testResourceSimulation();
     testPopulationSearchSortAndJobs();
+    testWorldSystems();
     testEvents();
     testSaveAndLoadValidation();
     testJsonExport();
