@@ -21,6 +21,7 @@ saves/*.tmp
 # Editor dan IDE
 .vscode/
 .idea/
+.agents/
 *.swp
 *~
 

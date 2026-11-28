@@ -2,14 +2,14 @@
   "use strict";
 
   const BUILDING_TYPES = [
-    { id: 0, code: "H", name: "Habitat", defaultCost: 30 },
-    { id: 1, code: "F", name: "Farm", defaultCost: 40 },
-    { id: 2, code: "W", name: "Water Extractor", defaultCost: 40 },
-    { id: 3, code: "O", name: "Oxygen Generator", defaultCost: 45 },
-    { id: 4, code: "P", name: "Power Generator", defaultCost: 50 },
-    { id: 5, code: "R", name: "Research Lab", defaultCost: 60 },
-    { id: 6, code: "M", name: "Medical Center", defaultCost: 55 },
-    { id: 7, code: "C", name: "Recreation Center", defaultCost: 50 }
+    { id: 0, code: "H", name: "Habitat", defaultCost: 30, role: "Housing" },
+    { id: 1, code: "F", name: "Farm", defaultCost: 40, role: "+Food" },
+    { id: 2, code: "W", name: "Water Extractor", defaultCost: 40, role: "+Water" },
+    { id: 3, code: "O", name: "Oxygen Generator", defaultCost: 45, role: "+Oxygen" },
+    { id: 4, code: "P", name: "Power Generator", defaultCost: 50, role: "+Energy" },
+    { id: 5, code: "R", name: "Research Lab", defaultCost: 60, role: "+Research" },
+    { id: 6, code: "M", name: "Medical Center", defaultCost: 55, role: "+Health" },
+    { id: 7, code: "C", name: "Recreation Center", defaultCost: 50, role: "+Morale" }
   ];
 
   const OCCUPATIONS = [
@@ -20,11 +20,22 @@
     { id: 4, key: "WORKER", label: "Worker" }
   ];
 
+  const RESOURCE_ICONS = {
+    food: '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21c4.5-2.5 7-6.5 7-11.5C19 5.5 16 3 12 3S5 5.5 5 9.5C5 14.5 7.5 18.5 12 21Z"/><path d="M12 7v10"/></svg>',
+    water: '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3s6 7.2 6 11.5a6 6 0 1 1-12 0C6 10.2 12 3 12 3Z"/></svg>',
+    oxygen: '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M9 12h6M12 9v6"/></svg>',
+    energy: '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg>',
+    material: '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg>',
+    researchPoints: '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 3h6M10 3v5l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/></svg>'
+  };
+
   const stateStore = {
     envelope: null,
+    prevValues: {},
     selectedTile: { x: 4, y: 4 },
     activeTab: "buildings",
     isPreview: false,
+    isBusy: false,
     engineReady: false
   };
 
@@ -40,6 +51,100 @@
       .replace(/"/g, "&quot;");
   }
 
+  function prefersReducedMotion() {
+    return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
+  function animateNumericValue(element, key, targetVal) {
+    const startVal = Number.isFinite(stateStore.prevValues[key]) ? stateStore.prevValues[key] : targetVal;
+    stateStore.prevValues[key] = targetVal;
+
+    if (prefersReducedMotion() || startVal === targetVal) {
+      element.textContent = String(targetVal);
+      return;
+    }
+
+    const duration = 380;
+    const startTime = performance.now();
+    function step(now) {
+      const p = Math.min(1, (now - startTime) / duration);
+      const eased = 1 - Math.pow(1 - p, 3);
+      element.textContent = String(Math.round(startVal + (targetVal - startVal) * eased));
+      if (p < 1) {
+        requestAnimationFrame(step);
+      }
+    }
+    requestAnimationFrame(step);
+  }
+
+  function initOrbitalCanvas() {
+    const canvas = el("orbital-canvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const stars = Array.from({ length: 64 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      r: 0.6 + Math.random() * 1.4,
+      a: 0.15 + Math.random() * 0.45,
+      vx: (Math.random() - 0.5) * 0.00004,
+      vy: 0.00003 + Math.random() * 0.00005
+    }));
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(window.innerWidth * dpr);
+      canvas.height = Math.floor(window.innerHeight * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function drawFrame(animate) {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      ctx.clearRect(0, 0, w, h);
+
+      for (const s of stars) {
+        if (animate) {
+          s.x = (s.x + s.vx + 1) % 1;
+          s.y = (s.y + s.vy + 1) % 1;
+        }
+        ctx.fillStyle = `rgba(148, 197, 255, ${s.a})`;
+        ctx.beginPath();
+        ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    resize();
+    window.addEventListener("resize", () => {
+      resize();
+      if (prefersReducedMotion()) drawFrame(false);
+    });
+
+    if (prefersReducedMotion()) {
+      drawFrame(false);
+      return;
+    }
+
+    let rafId = null;
+    function tick() {
+      if (!document.hidden) {
+        drawFrame(true);
+      }
+      rafId = requestAnimationFrame(tick);
+    }
+    rafId = requestAnimationFrame(tick);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      } else if (!document.hidden && !rafId) {
+        rafId = requestAnimationFrame(tick);
+      }
+    });
+  }
+
   function getBuildingCost(typeId) {
     const costs = stateStore.envelope && stateStore.envelope.buildingCosts;
     if (Array.isArray(costs) && costs[typeId] !== undefined) {
@@ -50,23 +155,28 @@
 
   function showNotification(title, desc, isSuccess) {
     const pill = el("event-pill");
-    pill.textContent = isSuccess ? "OK" : "ALERT";
+    pill.textContent = isSuccess ? "TELEMETRY" : "ALERT";
     pill.className = isSuccess
-      ? "rounded bg-cyan-500/15 px-2 py-1 font-bold text-cyan-300"
-      : "rounded bg-rose-500/20 px-2 py-1 font-bold text-rose-300";
+      ? "shrink-0 rounded bg-sky-500/15 px-2 py-0.5 font-mono-tabular text-[11px] font-bold text-sky-300"
+      : "shrink-0 rounded bg-rose-500/20 px-2 py-0.5 font-mono-tabular text-[11px] font-bold text-rose-300";
     el("event-title").textContent = title;
     el("event-desc").textContent = desc;
   }
 
   async function runEngineCommand(cmd, args = []) {
+    if (stateStore.isBusy) return;
     if (stateStore.isPreview) {
       showNotification(
         "Mode Preview (Read-Only)",
-        "Kompilasi C binary dengan GCC lalu klik New Colony untuk mengaktifkan simulasi penuh.",
+        "Klik Initialize New Colony untuk bermain langsung dengan engine C11.",
         false
       );
       return;
     }
+
+    stateStore.isBusy = true;
+    const nextBtn = el("btn-next-day");
+    if (nextBtn) nextBtn.disabled = true;
 
     try {
       const response = await window.ColonyAPI.sendCommand(cmd, args);
@@ -87,10 +197,13 @@
       if (response.event && response.event.title) {
         showNotification(`EVENT: ${response.event.title}`, response.event.description, response.ok);
       } else if (response.message) {
-        showNotification(response.ok ? "Command Executed" : "Action Blocked", response.message, response.ok);
+        showNotification(response.ok ? "Command Confirmed" : "Action Blocked", response.message, response.ok);
       }
     } catch (err) {
       showNotification("Connection Error", err.message, false);
+    } finally {
+      stateStore.isBusy = false;
+      if (nextBtn) nextBtn.disabled = false;
     }
   }
 
@@ -113,26 +226,22 @@
   }
 
   function renderHeader(game) {
-    el("hud-day").textContent = game.day;
+    animateNumericValue(el("hud-day"), "day", game.day);
     el("hud-alive").textContent = `${game.statistics.alivePopulation} / ${game.colonists.length}`;
     el("hud-buildings").textContent = `${game.buildings.length} / 50`;
-    el("hud-score").textContent = game.statistics.score;
+    animateNumericValue(el("hud-score"), "score", game.statistics.score);
 
     const statusBadge = el("hud-status-badge");
     const statusMap = {
-      STABLE: "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40",
-      WARNING: "bg-amber-500/20 text-amber-300 border border-amber-500/40",
-      CRITICAL: "bg-rose-500/20 text-rose-300 border border-rose-500/40",
-      GAME_OVER: "bg-rose-700/30 text-rose-200 border border-rose-500"
+      STABLE: "bg-emerald-500/15 text-emerald-300 border border-emerald-500/40",
+      WARNING: "bg-amber-500/15 text-amber-300 border border-amber-500/40",
+      CRITICAL: "bg-rose-500/20 text-rose-300 border border-rose-500/50",
+      GAME_OVER: "bg-rose-700/35 text-rose-200 border border-rose-500"
     };
     statusBadge.textContent = game.status;
-    statusBadge.className = `rounded-full px-2.5 py-0.5 text-xs font-bold ${statusMap[game.status] || statusMap.STABLE}`;
+    statusBadge.className = `rounded-md px-2.5 py-0.5 text-[11px] font-bold tracking-wider ${statusMap[game.status] || statusMap.STABLE}`;
 
-    if (stateStore.isPreview) {
-      el("hud-mode-badge").classList.remove("hidden");
-    } else {
-      el("hud-mode-badge").classList.add("hidden");
-    }
+    el("hud-mode-badge").classList.toggle("hidden", !stateStore.isPreview);
   }
 
   function renderShortages(shortage) {
@@ -140,15 +249,15 @@
     box.innerHTML = "";
     if (!shortage) return;
     const flags = [
-      { key: "food", label: "FOOD SHORTAGE" },
-      { key: "water", label: "WATER SHORTAGE" },
+      { key: "food", label: "FOOD DEFICIT" },
+      { key: "water", label: "WATER DEFICIT" },
       { key: "oxygen", label: "OXYGEN CRITICAL" },
-      { key: "energy", label: "ENERGY SHORTAGE" }
+      { key: "energy", label: "POWER DEFICIT" }
     ];
     flags.forEach((f) => {
       if (shortage[f.key]) {
         const span = document.createElement("span");
-        span.className = "rounded border border-rose-500/50 bg-rose-500/20 px-2 py-0.5 text-[11px] font-bold text-rose-200";
+        span.className = "rounded border border-rose-500/50 bg-rose-500/20 px-2 py-0.5 font-mono-tabular text-[10px] font-bold text-rose-200";
         span.textContent = f.label;
         box.appendChild(span);
       }
@@ -159,32 +268,59 @@
     const r = game.resources;
     const flow = game.dailyFlow;
     const items = [
-      { key: "food", label: "Food", color: "text-emerald-300", net: flow.production.food - flow.consumption.food },
-      { key: "water", label: "Water", color: "text-sky-300", net: flow.production.water - flow.consumption.water },
-      { key: "oxygen", label: "Oxygen", color: "text-cyan-300", net: flow.production.oxygen - flow.consumption.oxygen },
-      { key: "energy", label: "Energy", color: "text-amber-300", net: flow.production.energy - flow.maintenance.energy },
-      { key: "material", label: "Material", color: "text-orange-300", net: flow.production.material - flow.maintenance.material },
-      { key: "researchPoints", label: "Research", color: "text-violet-300", net: flow.production.researchPoints }
+      { key: "food", label: "Food", color: "text-emerald-300", bar: "bg-emerald-400", cap: 300, net: flow.production.food - flow.consumption.food },
+      { key: "water", label: "Water", color: "text-sky-300", bar: "bg-sky-400", cap: 300, net: flow.production.water - flow.consumption.water },
+      { key: "oxygen", label: "Oxygen", color: "text-cyan-300", bar: "bg-cyan-400", cap: 300, net: flow.production.oxygen - flow.consumption.oxygen },
+      { key: "energy", label: "Energy", color: "text-amber-300", bar: "bg-amber-400", cap: 250, net: flow.production.energy - flow.maintenance.energy },
+      { key: "material", label: "Material", color: "text-orange-300", bar: "bg-orange-400", cap: 350, net: flow.production.material - flow.maintenance.material },
+      { key: "researchPoints", label: "Research", color: "text-violet-300", bar: "bg-violet-400", cap: 150, net: flow.production.researchPoints }
     ];
 
-    el("resource-panel").innerHTML = items.map((item) => {
+    const panel = el("resource-panel");
+    panel.innerHTML = items.map((item) => {
       const sign = item.net >= 0 ? `+${item.net}` : `${item.net}`;
       const netColor = item.net >= 0 ? "text-emerald-400" : "text-rose-400";
+      const pct = Math.min(100, Math.max(4, Math.round((r[item.key] / item.cap) * 100)));
       return `
-        <div class="sci-panel rounded-xl px-3.5 py-3">
+        <article class="hud-panel rounded-xl px-3.5 py-3">
           <div class="flex items-center justify-between text-[11px] text-slate-400">
-            <span class="uppercase tracking-wider">${item.label}</span>
-            <span class="font-mono font-semibold ${netColor}">${sign}/day</span>
+            <span class="flex items-center gap-1.5 font-semibold uppercase tracking-wider ${item.color}">
+              ${RESOURCE_ICONS[item.key]}
+              <span class="text-slate-300">${item.label}</span>
+            </span>
+            <span class="font-mono-tabular font-semibold ${netColor}">${sign}/sol</span>
           </div>
-          <div class="mt-1 font-mono text-2xl font-bold ${item.color}">${r[item.key]}</div>
-        </div>
+          <div class="mt-1.5 flex items-baseline justify-between">
+            <span data-res-num="${item.key}" class="font-mono-tabular text-2xl font-bold ${item.color}">${r[item.key]}</span>
+          </div>
+          <div class="mt-2 h-1 w-full overflow-hidden rounded-full bg-slate-800/90">
+            <div class="h-full ${item.bar} transition-all duration-300" style="width:${pct}%"></div>
+          </div>
+        </article>
       `;
     }).join("");
+
+    items.forEach((item) => {
+      const node = panel.querySelector(`[data-res-num="${item.key}"]`);
+      if (node) animateNumericValue(node, `res_${item.key}`, r[item.key]);
+    });
+  }
+
+  function renderMapRulers() {
+    const colRuler = el("map-col-rulers");
+    const rowRuler = el("map-row-rulers");
+    if (colRuler && colRuler.childElementCount === 0) {
+      colRuler.innerHTML = Array.from({ length: 10 }, (_, i) => `<span>${i}</span>`).join("");
+    }
+    if (rowRuler && rowRuler.childElementCount === 0) {
+      rowRuler.innerHTML = Array.from({ length: 10 }, (_, i) => `<span>${i}</span>`).join("");
+    }
   }
 
   function renderMap(game) {
+    renderMapRulers();
     const mapEl = el("colony-map");
-    el("map-explored-pill").textContent = `${game.statistics.exploredTiles}/100 explored`;
+    el("map-explored-pill").textContent = `${game.statistics.exploredTiles} / 100`;
     mapEl.innerHTML = "";
 
     const buildingById = new Map();
@@ -195,47 +331,49 @@
         const tile = game.map[y][x];
         const btn = document.createElement("button");
         const isSelected = stateStore.selectedTile.x === x && stateStore.selectedTile.y === y;
-        let classes = "map-tile flex flex-col items-center justify-center rounded-md border text-xs font-mono ";
+        let classes = "map-tile flex items-center justify-center rounded border text-xs font-mono-tabular ";
         let label = "?";
 
         if (!tile.isExplored) {
-          classes += "tile-fog border-slate-800 text-slate-500";
+          classes += "tile-fog border-slate-800/90 text-slate-500";
         } else if (tile.buildingId !== -1 && buildingById.has(tile.buildingId)) {
           const b = buildingById.get(tile.buildingId);
           const spec = BUILDING_TYPES.find((t) => t.id === getBuildingTypeIndex(b.type));
           label = spec ? spec.code : "B";
           classes += b.isActive && b.health > 0
-            ? "border-cyan-400/60 bg-cyan-500/20 text-cyan-200 font-bold"
-            : "border-rose-500/60 bg-rose-500/15 text-rose-300 font-bold";
+            ? "border-sky-400/70 bg-sky-500/20 text-sky-200 font-bold"
+            : "border-rose-500/70 bg-rose-500/20 text-rose-300 font-bold";
         } else {
           switch (tile.type) {
             case "WATER_SOURCE":
               label = "~";
-              classes += "border-sky-500/30 bg-sky-950/50 text-sky-300";
+              classes += "border-sky-500/35 bg-sky-950/60 text-sky-300";
               break;
             case "MINERAL_DEPOSIT":
               label = "*";
-              classes += "border-amber-500/30 bg-amber-950/40 text-amber-300";
+              classes += "border-amber-500/35 bg-amber-950/45 text-amber-300";
               break;
             case "ROCKY":
               label = "^";
-              classes += "border-stone-700 bg-stone-900/70 text-stone-400";
+              classes += "border-stone-700 bg-stone-900/80 text-stone-400";
               break;
             default:
               label = ".";
-              classes += "border-slate-800 bg-slate-900/70 text-slate-400";
+              classes += "border-slate-800 bg-slate-900/75 text-slate-400";
               break;
           }
         }
 
         if (isSelected) classes += " selected";
         btn.className = classes;
+        btn.setAttribute("aria-label", `Sector ${x}, ${y}: ${tile.isExplored ? tile.type : "Unexplored"}`);
         btn.title = `(${x}, ${y}) ${tile.isExplored ? tile.type : "UNEXPLORED"}`;
         btn.textContent = label;
         btn.addEventListener("click", () => {
           stateStore.selectedTile = { x, y };
           renderMap(game);
           renderTileInspector(game);
+          if (stateStore.activeTab === "exploration") renderExplorationTab(game);
         });
         mapEl.appendChild(btn);
       }
@@ -264,12 +402,12 @@
 
     if (!tile.isExplored) {
       box.innerHTML = `
-        <div class="flex items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p class="font-bold text-white">Sector (${x}, ${y}) — Unexplored</p>
-            <p class="text-slate-400">Harus bersebelahan dengan petak yang sudah terbuka.</p>
+            <p class="font-mono-tabular font-bold text-white">SECTOR (${x}, ${y}) &mdash; UNEXPLORED</p>
+            <p class="mt-0.5 text-slate-400">Harus bersebelahan dengan petak yang sudah terbuka.</p>
           </div>
-          <button id="btn-tile-explore" class="rounded-lg bg-amber-500 px-3 py-2 font-bold text-slate-950 hover:bg-amber-400">
+          <button id="btn-tile-explore" class="cta-sweep min-h-[36px] rounded-lg bg-amber-400 px-3.5 py-1.5 text-xs font-bold text-slate-950">
             Explore (${x}, ${y})
           </button>
         </div>
@@ -284,15 +422,17 @@
 
     if (building) {
       box.innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p class="font-bold text-cyan-200">${escapeHtml(building.name)} (ID #${building.id}) di (${x}, ${y})</p>
-            <p class="text-slate-400">Level ${building.level} &bull; HP ${building.health}% &bull; Prod ${building.production} &bull; Maint ${building.maintenance}</p>
+            <p class="font-bold text-sky-200">${escapeHtml(building.name)} <span class="font-mono-tabular text-slate-400">#${building.id} (${x}, ${y})</span></p>
+            <p class="font-mono-tabular mt-0.5 text-[11px] text-slate-400">
+              LVL ${building.level} &bull; HP ${building.health}% &bull; PROD ${building.production} &bull; MAINT ${building.maintenance}
+            </p>
           </div>
-          <div class="flex gap-1.5">
-            <button data-act="upgrade" class="rounded bg-cyan-500/20 px-2.5 py-1.5 font-semibold text-cyan-200 hover:bg-cyan-500/30">Upgrade (${25 * building.level}M)</button>
-            <button data-act="repair" class="rounded bg-emerald-500/20 px-2.5 py-1.5 font-semibold text-emerald-200 hover:bg-emerald-500/30">Repair (15M)</button>
-            <button data-act="toggle" class="rounded bg-slate-800 px-2.5 py-1.5 font-semibold text-slate-200 hover:bg-slate-700">${building.isActive ? "Turn OFF" : "Turn ON"}</button>
+          <div class="flex flex-wrap gap-1.5">
+            <button data-act="upgrade" class="min-h-[32px] rounded-md border border-sky-400/30 bg-sky-500/15 px-2.5 py-1 font-semibold text-sky-200 hover:bg-sky-500/25">Upgrade (${25 * building.level}M)</button>
+            <button data-act="repair" class="min-h-[32px] rounded-md border border-emerald-400/30 bg-emerald-500/15 px-2.5 py-1 font-semibold text-emerald-200 hover:bg-emerald-500/25">Repair (15M)</button>
+            <button data-act="toggle" class="min-h-[32px] rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1 font-semibold text-slate-200 hover:border-slate-500">${building.isActive ? "Turn OFF" : "Turn ON"}</button>
           </div>
         </div>
       `;
@@ -304,24 +444,27 @@
 
     if (tile.type === "ROCKY") {
       box.innerHTML = `
-        <p class="font-bold text-stone-300">Sector (${x}, ${y}) — ROCKY</p>
-        <p class="text-slate-400">Medan berbatu keras tidak dapat dibangun struktur.</p>
+        <p class="font-mono-tabular font-bold text-stone-300">SECTOR (${x}, ${y}) &mdash; ROCKY TERRAIN</p>
+        <p class="mt-0.5 text-slate-400">Permukaan berbatu padat; konstruksi gedung tidak diizinkan.</p>
       `;
       return;
     }
 
     const options = BUILDING_TYPES.map((t) =>
-      `<option value="${t.id}">${t.name} (${getBuildingCost(t.id)} Material)</option>`
+      `<option value="${t.id}">${t.name} [${t.role}] &mdash; ${getBuildingCost(t.id)} Material</option>`
     ).join("");
 
     box.innerHTML = `
-      <p class="font-bold text-white">Sector (${x}, ${y}) — ${tile.type}</p>
-      <div class="mt-2 flex flex-wrap gap-2">
-        <select id="tile-build-select" class="flex-1 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-100">
+      <div class="flex items-center justify-between">
+        <p class="font-mono-tabular font-bold text-white">SECTOR (${x}, ${y}) &mdash; ${tile.type}</p>
+        <span class="text-[11px] text-emerald-400">Clear for Construction</span>
+      </div>
+      <div class="mt-2.5 flex flex-wrap gap-2">
+        <select id="tile-build-select" aria-label="Pilih tipe bangunan" class="min-h-[38px] flex-1 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-100">
           ${options}
         </select>
-        <button id="btn-tile-build" class="rounded-lg bg-cyan-500 px-3 py-1.5 font-bold text-slate-950 hover:bg-cyan-400">
-          Build Here
+        <button id="btn-tile-build" class="cta-sweep min-h-[38px] rounded-lg bg-sky-400 px-4 py-1.5 text-xs font-bold text-slate-950">
+          Construct
         </button>
       </div>
     `;
@@ -335,34 +478,44 @@
     const panel = el("tab-buildings");
     if (game.buildings.length === 0) {
       panel.innerHTML = `
-        <div class="rounded-xl border border-dashed border-slate-700 p-6 text-center text-xs text-slate-400">
-          Belum ada bangunan berdiri. Pilih petak terbuka pada peta di sebelah kiri untuk membangun fasilitas pertama koloni!
+        <div class="rounded-xl border border-dashed border-slate-700/80 bg-slate-950/40 p-8 text-center text-xs text-slate-400">
+          <p class="font-semibold text-slate-200">Belum ada struktur aktif di NOVA-7</p>
+          <p class="mt-1">Pilih petak terbuka pada peta 10&times;10 di sebelah kiri untuk mendirikan Power Generator, Farm, atau Habitat.</p>
         </div>
       `;
       return;
     }
 
     panel.innerHTML = `
-      <div class="max-h-96 space-y-2 overflow-y-auto pr-1">
-        ${game.buildings.map((b) => `
-          <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-900/70 px-3.5 py-2.5 text-xs">
-            <div>
-              <div class="flex items-center gap-2">
-                <span class="font-bold text-white">${escapeHtml(b.name)}</span>
-                <span class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">(${b.x},${b.y}) Lvl ${b.level}</span>
-                <span class="rounded px-1.5 py-0.5 text-[10px] font-bold ${b.isActive && b.health > 0 ? "bg-emerald-500/20 text-emerald-300" : "bg-rose-500/20 text-rose-300"}">
-                  ${b.isActive && b.health > 0 ? "ON" : "OFF"}
-                </span>
+      <div class="max-h-[420px] space-y-2.5 overflow-y-auto pr-1">
+        ${game.buildings.map((b) => {
+          const online = b.isActive && b.health > 0;
+          const hpColor = b.health > 60 ? "bg-emerald-400" : b.health > 30 ? "bg-amber-400" : "bg-rose-400";
+          return `
+            <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-900/75 px-3.5 py-3 text-xs">
+              <div class="min-w-[200px] flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-bold text-white">${escapeHtml(b.name)}</span>
+                  <span class="font-mono-tabular rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-300">(${b.x},${b.y}) L${b.level}</span>
+                  <span class="rounded px-1.5 py-0.5 font-mono-tabular text-[10px] font-bold ${online ? "bg-emerald-500/15 text-emerald-300" : "bg-rose-500/20 text-rose-300"}">
+                    ${online ? "ONLINE" : "OFFLINE"}
+                  </span>
+                </div>
+                <div class="mt-2 flex items-center gap-3">
+                  <div class="h-1.5 w-24 overflow-hidden rounded-full bg-slate-800">
+                    <div class="h-full ${hpColor}" style="width:${b.health}%"></div>
+                  </div>
+                  <span class="font-mono-tabular text-[11px] text-slate-400">HP ${b.health}% &bull; Prod ${b.production} &bull; Maint ${b.maintenance}</span>
+                </div>
               </div>
-              <p class="mt-0.5 text-[11px] text-slate-400">HP: ${b.health}% | Prod: ${b.production} | Maint: ${b.maintenance}</p>
+              <div class="flex flex-wrap gap-1.5">
+                <button data-bact="upgrade" data-bid="${b.id}" class="min-h-[32px] rounded-md border border-sky-400/30 bg-sky-500/15 px-2.5 py-1 font-semibold text-sky-200 hover:bg-sky-500/25">Upgrade (${25 * b.level}M)</button>
+                <button data-bact="repair" data-bid="${b.id}" class="min-h-[32px] rounded-md border border-emerald-400/30 bg-emerald-500/15 px-2.5 py-1 font-semibold text-emerald-200 hover:bg-emerald-500/25">Repair</button>
+                <button data-bact="toggle" data-bid="${b.id}" class="min-h-[32px] rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1 font-semibold text-slate-200 hover:border-slate-500">ON/OFF</button>
+              </div>
             </div>
-            <div class="flex gap-1.5">
-              <button data-bact="upgrade" data-bid="${b.id}" class="rounded bg-cyan-500/20 px-2.5 py-1 font-semibold text-cyan-200 hover:bg-cyan-500/30">Upgrade (${25 * b.level}M)</button>
-              <button data-bact="repair" data-bid="${b.id}" class="rounded bg-emerald-500/20 px-2.5 py-1 font-semibold text-emerald-200 hover:bg-emerald-500/30">Repair</button>
-              <button data-bact="toggle" data-bid="${b.id}" class="rounded bg-slate-800 px-2.5 py-1 font-semibold text-slate-200 hover:bg-slate-700">ON/OFF</button>
-            </div>
-          </div>
-        `).join("")}
+          `;
+        }).join("")}
       </div>
     `;
 
@@ -377,31 +530,40 @@
     const panel = el("tab-population");
     panel.innerHTML = `
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-        <span class="text-slate-300">Menampilkan ${game.colonists.length} kolonis (${game.statistics.alivePopulation} hidup)</span>
-        <button id="btn-sort-health" class="rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-3 py-1.5 font-semibold text-cyan-200 hover:bg-cyan-500/20">
+        <span class="text-slate-300">Manifest awak: <strong class="font-mono-tabular text-white">${game.statistics.alivePopulation}</strong> hidup dari ${game.colonists.length}</span>
+        <button id="btn-sort-health" class="min-h-[34px] rounded-lg border border-sky-400/35 bg-sky-500/10 px-3 py-1.5 font-semibold text-sky-200 hover:bg-sky-500/20">
           Sort Kesehatan Kritis
         </button>
       </div>
-      <div class="max-h-96 overflow-auto rounded-xl border border-slate-800">
+      <div class="max-h-[400px] overflow-auto rounded-xl border border-slate-800">
         <table class="w-full text-left text-xs">
-          <thead class="bg-slate-900/90 text-[11px] uppercase text-slate-400">
+          <thead class="sticky top-0 bg-slate-900/95 text-[11px] uppercase tracking-wider text-slate-400">
             <tr>
-              <th class="px-3 py-2">Kolonis</th>
-              <th class="px-3 py-2">Health</th>
-              <th class="px-3 py-2">Morale</th>
-              <th class="px-3 py-2">Prod</th>
-              <th class="px-3 py-2">Occupation</th>
+              <th class="px-3 py-2.5">Colonist</th>
+              <th class="px-3 py-2.5">Health</th>
+              <th class="px-3 py-2.5">Morale</th>
+              <th class="px-3 py-2.5">Prod</th>
+              <th class="px-3 py-2.5">Role Assignment</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-800/80">
             ${game.colonists.map((c) => `
-              <tr class="${c.isAlive ? "bg-slate-950/40" : "bg-rose-950/20 opacity-60"}">
-                <td class="px-3 py-2 font-medium text-white">${escapeHtml(c.name)} <span class="text-[10px] text-slate-500">#${c.id}</span></td>
-                <td class="px-3 py-2 font-mono ${c.health < 50 ? "text-rose-400" : "text-emerald-300"}">${c.health}%</td>
-                <td class="px-3 py-2 font-mono text-sky-300">${c.morale}%</td>
-                <td class="px-3 py-2 font-mono text-amber-300">${c.productivity}</td>
+              <tr class="${c.isAlive ? "bg-slate-950/45" : "bg-rose-950/20 opacity-60"}">
+                <td class="px-3 py-2 font-medium text-white">
+                  ${escapeHtml(c.name)} <span class="font-mono-tabular text-[10px] text-slate-500">#${c.id}</span>
+                </td>
                 <td class="px-3 py-2">
-                  <select data-cid="${c.id}" ${c.isAlive ? "" : "disabled"} class="job-select rounded border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] text-slate-200">
+                  <div class="flex items-center gap-2">
+                    <div class="h-1.5 w-12 overflow-hidden rounded-full bg-slate-800">
+                      <div class="h-full ${c.health < 50 ? "bg-rose-400" : "bg-emerald-400"}" style="width:${c.health}%"></div>
+                    </div>
+                    <span class="font-mono-tabular ${c.health < 50 ? "text-rose-400" : "text-emerald-300"}">${c.health}%</span>
+                  </div>
+                </td>
+                <td class="px-3 py-2 font-mono-tabular text-sky-300">${c.morale}%</td>
+                <td class="px-3 py-2 font-mono-tabular text-amber-300">${c.productivity}</td>
+                <td class="px-3 py-2">
+                  <select data-cid="${c.id}" aria-label="Pekerjaan ${escapeHtml(c.name)}" ${c.isAlive ? "" : "disabled"} class="job-select min-h-[30px] rounded border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] text-slate-200">
                     ${OCCUPATIONS.map((o) => `<option value="${o.id}" ${o.key === c.occupation ? "selected" : ""}>${o.label}</option>`).join("")}
                   </select>
                 </td>
@@ -426,33 +588,35 @@
     game.technologies.forEach((t) => techById.set(t.id, t));
 
     panel.innerHTML = `
-      <div class="flex items-center justify-between text-xs">
-        <span class="text-slate-300">Research Points tersedia:</span>
-        <span class="font-mono text-sm font-bold text-violet-300">${game.resources.researchPoints} RP</span>
+      <div class="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950/60 px-4 py-2.5 text-xs">
+        <span class="text-slate-300">Available Research Points</span>
+        <span class="font-mono-tabular text-sm font-bold text-violet-300">${game.resources.researchPoints} RP</span>
       </div>
-      <div class="grid gap-2.5 sm:grid-cols-2">
+      <div class="grid gap-3 sm:grid-cols-2">
         ${game.technologies.map((t) => {
           const prereq = t.prerequisiteId !== -1 ? techById.get(t.prerequisiteId) : null;
           const prereqMet = !prereq || prereq.isUnlocked;
           const canUnlock = !t.isUnlocked && prereqMet && game.resources.researchPoints >= t.cost;
           const badge = t.isUnlocked
-            ? `<span class="rounded bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold text-emerald-300">UNLOCKED</span>`
+            ? `<span class="rounded bg-emerald-500/15 px-2 py-0.5 font-mono-tabular text-[10px] font-bold text-emerald-300">UNLOCKED</span>`
             : prereqMet
-              ? `<span class="rounded bg-cyan-500/20 px-2 py-0.5 text-[10px] font-bold text-cyan-300">AVAILABLE</span>`
-              : `<span class="rounded bg-slate-800 px-2 py-0.5 text-[10px] font-bold text-slate-400">LOCKED</span>`;
+              ? `<span class="rounded bg-sky-500/15 px-2 py-0.5 font-mono-tabular text-[10px] font-bold text-sky-300">AVAILABLE</span>`
+              : `<span class="rounded bg-slate-800 px-2 py-0.5 font-mono-tabular text-[10px] font-bold text-slate-400">LOCKED</span>`;
 
           return `
-            <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-3 text-xs">
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-bold text-white">${escapeHtml(t.name)}</span>
-                ${badge}
+            <div class="flex flex-col justify-between rounded-xl border border-slate-800 bg-slate-900/75 p-3.5 text-xs">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-bold text-white">${escapeHtml(t.name)}</span>
+                  ${badge}
+                </div>
+                <p class="mt-1.5 text-[11px] text-slate-400">
+                  Cost: <strong class="font-mono-tabular text-violet-300">${t.cost} RP</strong> &bull;
+                  Prereq: ${prereq ? escapeHtml(prereq.name) : "None"}
+                </p>
               </div>
-              <p class="mt-1 text-[11px] text-slate-400">
-                Biaya: <span class="text-violet-300">${t.cost} RP</span> &bull;
-                Syarat: ${prereq ? escapeHtml(prereq.name) : "None"}
-              </p>
               ${t.isUnlocked ? "" : `
-                <button data-tech="${t.id}" ${canUnlock ? "" : "disabled"} class="tech-btn mt-2.5 w-full rounded-lg px-3 py-1.5 font-semibold ${canUnlock ? "bg-violet-500 text-white hover:bg-violet-400" : "bg-slate-800 text-slate-500 cursor-not-allowed"}">
+                <button data-tech="${t.id}" ${canUnlock ? "" : "disabled"} class="tech-btn mt-3 min-h-[34px] w-full rounded-lg px-3 py-1.5 font-semibold transition ${canUnlock ? "cta-sweep bg-violet-500 text-white hover:bg-violet-400" : "cursor-not-allowed bg-slate-800 text-slate-500"}">
                   Unlock Technology
                 </button>
               `}
@@ -473,29 +637,29 @@
     const panel = el("tab-exploration");
     const { x, y } = stateStore.selectedTile;
     panel.innerHTML = `
-      <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-4 text-xs">
-        <h3 class="font-bold text-white">Expedition Launcher</h3>
-        <p class="mt-1 text-slate-400">
-          Kirim tim kolonis ke petak gelap (<code>?</code>) yang bersebelahan dengan wilayah terbuka untuk mencari
-          deposit mineral, sumber air, atau data riset. Hati-hati terhadap medan berbatu (<code>^</code>).
+      <div class="rounded-xl border border-slate-800 bg-slate-900/75 p-4 text-xs">
+        <h3 class="font-display text-sm font-bold text-white">SURFACE EXPEDITION DISPATCH</h3>
+        <p class="mt-1.5 leading-relaxed text-slate-400">
+          Kirim tim kolonis ke petak belum terbuka (<code>?</code>) yang bersebelahan dengan sektor terbuka.
+          Deposit mineral dan sumber air memberi bonus suplai; medan berbatu (<code>^</code>) memiliki risiko cedera.
         </p>
-        <div class="mt-3 flex flex-wrap items-end gap-2">
+        <div class="mt-4 flex flex-wrap items-end gap-3">
           <label class="text-[11px] text-slate-300">
-            X (0-9)
-            <input id="exp-x" type="number" min="0" max="9" value="${x}" class="mt-1 block w-20 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 font-mono text-white">
+            Target X (0&ndash;9)
+            <input id="exp-x" type="number" min="0" max="9" value="${x}" class="font-mono-tabular mt-1 block min-h-[38px] w-24 rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-white">
           </label>
           <label class="text-[11px] text-slate-300">
-            Y (0-9)
-            <input id="exp-y" type="number" min="0" max="9" value="${y}" class="mt-1 block w-20 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 font-mono text-white">
+            Target Y (0&ndash;9)
+            <input id="exp-y" type="number" min="0" max="9" value="${y}" class="font-mono-tabular mt-1 block min-h-[38px] w-24 rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-white">
           </label>
-          <button id="btn-launch-exp" class="rounded-lg bg-amber-500 px-4 py-2 font-bold text-slate-950 hover:bg-amber-400">
+          <button id="btn-launch-exp" class="cta-sweep min-h-[38px] rounded-lg bg-amber-400 px-5 py-2 font-bold text-slate-950">
             Launch Expedition
           </button>
         </div>
-        <p class="mt-3 text-[11px] text-slate-400">
-          Total Ekspedisi Selesai: <strong class="text-white">${game.statistics.totalExplorations}</strong> &bull;
-          Wilayah Terbuka: <strong class="text-cyan-300">${game.statistics.exploredTiles} / 100</strong>
-        </p>
+        <div class="mt-4 flex flex-wrap gap-5 border-t border-slate-800 pt-3 text-[11px] text-slate-400">
+          <span>Expeditions Sent: <strong class="font-mono-tabular text-white">${game.statistics.totalExplorations}</strong></span>
+          <span>Sectors Mapped: <strong class="font-mono-tabular text-sky-300">${game.statistics.exploredTiles} / 100</strong></span>
+        </div>
       </div>
     `;
 
@@ -507,22 +671,22 @@
   function renderStatisticsTab(game) {
     const s = game.statistics;
     const rows = [
-      ["Days Survived", `${s.daysSurvived} Sol`],
-      ["Alive Population", `${s.alivePopulation} / ${game.colonists.length}`],
-      ["Total Deaths", `${s.totalDeaths}`],
-      ["Active Buildings", `${s.activeBuildings} / ${s.totalBuildings}`],
-      ["Map Explored", `${s.exploredTiles} / 100 tiles`],
-      ["Total Expeditions", `${s.totalExplorations}`],
-      ["Techs Unlocked", `${s.unlockedTechnologies} / ${game.technologies.length}`],
-      ["Colony Score", `${s.score} pts`]
+      ["Days Survived", `${s.daysSurvived} Sol`, "text-white"],
+      ["Alive Population", `${s.alivePopulation} / ${game.colonists.length}`, "text-emerald-300"],
+      ["Total Deaths", `${s.totalDeaths}`, s.totalDeaths > 0 ? "text-rose-300" : "text-slate-200"],
+      ["Active Structures", `${s.activeBuildings} / ${s.totalBuildings}`, "text-sky-300"],
+      ["Surface Explored", `${s.exploredTiles} / 100 tiles`, "text-cyan-300"],
+      ["Expeditions Sent", `${s.totalExplorations}`, "text-amber-300"],
+      ["Techs Unlocked", `${s.unlockedTechnologies} / ${game.technologies.length}`, "text-violet-300"],
+      ["Colony Score", `${s.score} pts`, "text-amber-300"]
     ];
 
     el("tab-statistics").innerHTML = `
       <div class="grid gap-2.5 sm:grid-cols-2">
-        ${rows.map(([label, val]) => `
-          <div class="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-3 text-xs">
+        ${rows.map(([label, val, tone]) => `
+          <div class="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-900/75 px-4 py-3 text-xs">
             <span class="text-slate-400">${label}</span>
-            <span class="font-mono font-bold text-white">${val}</span>
+            <span class="font-mono-tabular text-sm font-bold ${tone}">${val}</span>
           </div>
         `).join("")}
       </div>
@@ -536,7 +700,7 @@
       el("gameover-summary").innerHTML = `
         <div><span class="text-slate-400">Days Survived:</span> <strong class="text-white">${s.daysSurvived}</strong></div>
         <div><span class="text-slate-400">Total Deaths:</span> <strong class="text-rose-300">${s.totalDeaths}</strong></div>
-        <div><span class="text-slate-400">Buildings Built:</span> <strong class="text-white">${s.totalBuildings}</strong></div>
+        <div><span class="text-slate-400">Structures Built:</span> <strong class="text-white">${s.totalBuildings}</strong></div>
         <div><span class="text-slate-400">Final Score:</span> <strong class="text-amber-300">${s.score}</strong></div>
       `;
       modal.classList.remove("hidden");
@@ -547,39 +711,80 @@
     }
   }
 
-  function setupTabs() {
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const target = btn.getAttribute("data-tab");
-        stateStore.activeTab = target;
+  function switchTab(target) {
+    stateStore.activeTab = target;
+    document.querySelectorAll(".tab-btn").forEach((b) => {
+      const active = b.getAttribute("data-tab") === target;
+      b.className = active
+        ? "tab-btn min-h-[36px] rounded-lg bg-sky-400/15 px-3 py-1.5 text-xs font-semibold text-sky-200 border border-sky-400/35"
+        : "tab-btn min-h-[36px] rounded-lg bg-slate-900/90 px-3 py-1.5 text-xs font-semibold text-slate-400 border border-transparent hover:text-white";
+    });
 
-        document.querySelectorAll(".tab-btn").forEach((b) => {
-          const active = b.getAttribute("data-tab") === target;
-          b.className = active
-            ? "tab-btn rounded-lg bg-cyan-500/20 px-3 py-1.5 text-xs font-semibold text-cyan-200"
-            : "tab-btn rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-400 hover:text-white";
-        });
+    document.querySelectorAll(".tab-panel").forEach((p) => {
+      p.classList.toggle("hidden", p.id !== `tab-${target}`);
+    });
+  }
 
-        document.querySelectorAll(".tab-panel").forEach((p) => {
-          p.classList.toggle("hidden", p.id !== `tab-${target}`);
-        });
-      });
+  function setupKeyboardShortcuts() {
+    const tabOrder = ["buildings", "population", "research", "exploration", "statistics"];
+    document.addEventListener("keydown", (e) => {
+      const tag = e.target && e.target.tagName;
+      if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+      if (!stateStore.envelope || !stateStore.envelope.state) return;
+
+      if (e.key === "Escape") {
+        el("gameover-modal").classList.add("hidden");
+        el("gameover-modal").classList.remove("flex");
+        return;
+      }
+
+      if (["1", "2", "3", "4", "5"].includes(e.key)) {
+        switchTab(tabOrder[Number(e.key) - 1]);
+        return;
+      }
+
+      if (e.key === "n" || e.key === "N") {
+        runEngineCommand("next-day");
+        return;
+      }
+
+      const moves = {
+        ArrowUp: [0, -1],
+        ArrowDown: [0, 1],
+        ArrowLeft: [-1, 0],
+        ArrowRight: [1, 0]
+      };
+      if (moves[e.key]) {
+        e.preventDefault();
+        const [dx, dy] = moves[e.key];
+        const nx = Math.max(0, Math.min(9, stateStore.selectedTile.x + dx));
+        const ny = Math.max(0, Math.min(9, stateStore.selectedTile.y + dy));
+        stateStore.selectedTile = { x: nx, y: ny };
+        renderMap(stateStore.envelope.state);
+        renderTileInspector(stateStore.envelope.state);
+        if (stateStore.activeTab === "exploration") renderExplorationTab(stateStore.envelope.state);
+      }
     });
   }
 
   async function initUI() {
-    setupTabs();
+    initOrbitalCanvas();
+    setupKeyboardShortcuts();
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
+    });
 
     const health = await window.ColonyAPI.checkHealth();
     stateStore.engineReady = Boolean(health.engineReady);
     const badge = el("menu-engine-badge");
     if (stateStore.engineReady) {
       badge.textContent = `C Engine Online (${health.binary})`;
-      badge.className = "rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 text-xs text-emerald-300";
+      badge.className = "font-mono-tabular rounded-md border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 text-[11px] text-emerald-300";
     } else {
-      badge.textContent = "C Binary Not Compiled Yet";
-      badge.className = "rounded-full border border-amber-500/40 bg-amber-500/15 px-3 py-1 text-xs text-amber-200";
-      el("menu-notice").textContent = "Binary 'space_colony.exe' belum dikompilasi (GCC belum terpasang). Kamu tetap bisa mengklik 'Preview UI Snapshot' untuk melihat dashboard visualnya.";
+      badge.textContent = "C Binary Not Compiled";
+      badge.className = "font-mono-tabular rounded-md border border-amber-500/40 bg-amber-500/15 px-3 py-1 text-[11px] text-amber-200";
+      el("menu-notice").textContent = "Binary 'space_colony.exe' belum dikompilasi. Gunakan 'Preview UI Snapshot' untuk melihat dashboard visualnya.";
       el("menu-notice").classList.remove("hidden");
     }
 
