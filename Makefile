@@ -1,19 +1,29 @@
 CC = gcc
 CFLAGS = -std=c11 -Wall -Wextra -Iinclude
 TARGET = space_colony
+TEST_TARGET = test_engine
 
-SRCS = main.c \
-       src/game.c \
-       src/resource.c \
-       src/population.c \
-       src/event.c
+ENGINE_SRCS = src/game.c \
+              src/resource.c \
+              src/population.c \
+              src/event.c \
+              src/save.c \
+              src/statistics.c \
+              src/json_export.c
+
+SRCS = main.c $(ENGINE_SRCS)
+TEST_SRCS = tests/test_engine.c $(ENGINE_SRCS)
 
 all: $(TARGET)
 
 $(TARGET): $(SRCS)
 	$(CC) $(CFLAGS) $(SRCS) -o $(TARGET)
 
-clean:
-	rm -f $(TARGET) $(TARGET).exe *.o src/*.o
+test: $(TEST_SRCS)
+	$(CC) $(CFLAGS) $(TEST_SRCS) -o $(TEST_TARGET)
+	./$(TEST_TARGET)
 
-.PHONY: all clean
+clean:
+	rm -f $(TARGET) $(TARGET).exe $(TEST_TARGET) $(TEST_TARGET).exe *.o src/*.o
+
+.PHONY: all test clean
