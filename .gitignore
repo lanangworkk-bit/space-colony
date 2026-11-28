@@ -1,6 +1,7 @@
 # Hasil kompilasi
 build/
 bin/
+space_colony
 *.exe
 *.o
 *.obj
@@ -9,8 +10,13 @@ bin/
 
 # File save dan data runtime
 saves/*.dat
+saves/*.sav
+saves/*.txt
 saves/*.json
 saves/*.tmp
+!saves/.gitkeep
+!data/.gitkeep
+!tests/.gitkeep
 
 # Editor dan IDE
 .vscode/
