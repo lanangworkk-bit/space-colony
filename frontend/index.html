@@ -4,220 +4,266 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SPACE COLONY — NOVA-7 Mission Control</title>
-  <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <a href="#workspace-main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-sky-400 focus:px-4 focus:py-2 focus:text-xs focus:font-bold focus:text-slate-950">
-    Skip to Mission Control
-  </a>
+  <a href="#workspace-main" class="skip-link">Skip to Mission Control</a>
 
-  <canvas id="orbital-canvas" aria-hidden="true"></canvas>
-  <div class="tactical-backdrop" aria-hidden="true"></div>
+  <!-- Persistent WebGL Exoplanet NOVA-7 & Orbital Starfield Canvas -->
+  <canvas id="gl-canvas" aria-hidden="true"></canvas>
+  <div class="fui-atmosphere" aria-hidden="true"></div>
+  <div class="fui-scanlines" aria-hidden="true"></div>
 
-  <!-- 1. MAIN MENU OVERLAY (CINEMATIC ORBITAL BOOT) -->
-  <section id="main-menu" class="relative z-40 flex min-h-dvh items-center justify-center p-4 sm:p-8" aria-label="Main Menu">
-    <div class="hud-panel hud-frame w-full max-w-2xl rounded-2xl p-6 sm:p-10">
-      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/90 pb-4">
-        <div class="flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.18em] text-sky-300">
-          <span class="status-beacon inline-block h-2 w-2 rounded-full bg-sky-400"></span>
-          <span>EXOPLANET NOVA-7 &bull; SURVIVAL TELEMETRY</span>
-        </div>
-        <span id="menu-engine-badge" class="font-mono-tabular rounded-md border border-slate-700 bg-slate-900/90 px-3 py-1 text-[11px] text-slate-300">
-          Probing C11 Engine...
-        </span>
+  <!-- Orbital Telemetry Boot Loader (000 -> 100) -->
+  <div id="loader" class="boot-loader" role="status" aria-label="Booting NOVA-7 Telemetry">
+    <div class="boot-loader__frame">
+      <div class="boot-loader__meta">
+        <span>NOVA-7 // TELEMETRY SYNC</span>
+        <span id="loader-count" class="font-mono-tabular">000</span>
       </div>
+      <div class="boot-loader__track">
+        <div id="loader-bar" class="boot-loader__bar"></div>
+      </div>
+      <p class="boot-loader__sub font-mono-tabular">ESTABLISHING C11 SURVIVAL KERNEL LINK</p>
+    </div>
+  </div>
 
-      <div class="mt-6">
-        <p class="font-mono-tabular text-xs uppercase tracking-[0.2em] text-slate-400">
+  <!-- Choreographed Screen Curtain -->
+  <div id="curtain" class="orbital-curtain" aria-hidden="true">
+    <div class="orbital-curtain__panel">
+      <span class="orbital-curtain__label font-mono-tabular">SECTOR LINK // TRANSITION</span>
+    </div>
+  </div>
+
+  <!-- 1. MAIN MENU OVERLAY (FOUR-CORNERS POSTER HERO + 3D EXOPLANET) -->
+  <section id="main-menu" class="menu-stage" aria-label="Main Menu">
+    <!-- Four Corners Framing -->
+    <div class="corner-hud corner-hud--tl font-mono-tabular">
+      <span class="beacon-dot"></span>
+      <span>NOVA-7 // ORBITAL TELEMETRY [SECTOR 04]</span>
+    </div>
+    <div class="corner-hud corner-hud--tr">
+      <span id="menu-engine-badge" class="engine-badge engine-badge--probing font-mono-tabular">
+        PROBING C11 ENGINE...
+      </span>
+    </div>
+
+    <div class="menu-grid">
+      <!-- Left Column: Poster Title & Launch Controls -->
+      <div class="menu-copy">
+        <p class="menu-eyebrow font-mono-tabular">
           MISSION DIRECTIVE // ENDLESS SURVIVAL
         </p>
-        <h1 class="font-display hero-title mt-2 font-bold text-white">
-          SPACE COLONY
+        <h1 class="menu-title font-poster">
+          <span>SPACE</span>
+          <span class="menu-title__accent">COLONY</span>
         </h1>
-        <p class="mt-3 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
-          Komando pendaratan koloni manusia di permukaan <strong>NOVA-7</strong>. Jaga pasokan oksigen, air, pangan,
-          dan daya listrik, kelola awak kolonis, dirikan infrastruktur, serta pimpin ekspedisi permukaan.
+        <p class="menu-lead">
+          Komando pendaratan koloni manusia di permukaan eksplanet <strong>NOVA-7</strong>.
+          Jaga keseimbangan oksigen, air, pangan, dan daya listrik, kelola awak kolonis,
+          bangun infrastruktur, serta pimpin ekspedisi permukaan.
         </p>
-      </div>
 
-      <div class="mt-6 grid grid-cols-3 gap-2.5 border-y border-slate-800/80 py-4 text-left">
-        <div>
-          <span class="block text-[11px] uppercase tracking-wider text-slate-400">Simulation Core</span>
-          <span class="font-mono-tabular text-xs font-bold text-slate-100">C11 Native Engine</span>
+        <div class="menu-specs">
+          <div class="spec-item">
+            <span class="spec-label font-mono-tabular">SIMULATION CORE</span>
+            <strong class="spec-value font-mono-tabular">C11 Native Binary</strong>
+          </div>
+          <div class="spec-item">
+            <span class="spec-label font-mono-tabular">SURFACE GRID</span>
+            <strong class="spec-value font-mono-tabular">10 &times; 10 Sectors</strong>
+          </div>
+          <div class="spec-item">
+            <span class="spec-label font-mono-tabular">INITIAL CREW</span>
+            <strong class="spec-value font-mono-tabular">20 Colonists</strong>
+          </div>
         </div>
-        <div>
-          <span class="block text-[11px] uppercase tracking-wider text-slate-400">Surface Grid</span>
-          <span class="font-mono-tabular text-xs font-bold text-slate-100">10 &times; 10 Sectors</span>
-        </div>
-        <div>
-          <span class="block text-[11px] uppercase tracking-wider text-slate-400">Initial Crew</span>
-          <span class="font-mono-tabular text-xs font-bold text-slate-100">20 Colonists</span>
-        </div>
-      </div>
 
-      <div id="menu-notice" class="mt-4 hidden rounded-lg border border-amber-400/40 bg-amber-500/10 px-4 py-3 text-xs text-amber-200"></div>
+        <div id="menu-notice" class="menu-notice hidden"></div>
 
-      <div class="mt-6 grid gap-3">
-        <button id="btn-new-game" class="cta-sweep min-h-[44px] rounded-xl bg-sky-400 px-5 py-3 text-sm font-bold tracking-wider text-slate-950">
-          INITIALIZE NEW COLONY
-        </button>
-        <div class="grid gap-3 sm:grid-cols-2">
-          <button id="btn-load-game" class="cta-sweep min-h-[44px] rounded-xl border border-sky-400/35 bg-slate-900/90 px-4 py-2.5 text-xs font-semibold tracking-wide text-sky-200 hover:border-sky-400/70">
-            LOAD SAVED COLONY
+        <div class="menu-actions">
+          <button id="btn-new-game" class="fui-btn fui-btn--primary btn-magnetic" type="button">
+            <span class="btn-roll">
+              <span class="btn-roll__primary">INITIALIZE NEW COLONY</span>
+              <span class="btn-roll__hover" aria-hidden="true">LAUNCH DROP POD &rarr;</span>
+            </span>
           </button>
-          <button id="btn-preview-sample" class="cta-sweep min-h-[44px] rounded-xl border border-slate-700 bg-slate-900/60 px-4 py-2.5 text-xs font-semibold tracking-wide text-slate-300 hover:border-slate-500 hover:text-white">
-            PREVIEW UI SNAPSHOT
-          </button>
+          <div class="menu-actions__row">
+            <button id="btn-load-game" class="fui-btn fui-btn--secondary btn-magnetic" type="button">
+              <span class="btn-roll">
+                <span class="btn-roll__primary">LOAD SAVED COLONY</span>
+                <span class="btn-roll__hover" aria-hidden="true">RESTORE SNAPSHOT</span>
+              </span>
+            </button>
+            <button id="btn-preview-sample" class="fui-btn fui-btn--ghost" type="button">
+              <span class="btn-roll">
+                <span class="btn-roll__primary">PREVIEW UI SNAPSHOT</span>
+                <span class="btn-roll__hover" aria-hidden="true">READ-ONLY TELEMETRY</span>
+              </span>
+            </button>
+          </div>
         </div>
       </div>
+
+      <!-- Right Column: Open Frame Around Rotating 3D WebGL Exoplanet NOVA-7 -->
+      <div class="menu-planet-viewport" aria-hidden="true">
+        <div class="orbital-reticle">
+          <div class="orbital-reticle__ring orbital-reticle__ring--outer"></div>
+          <div class="orbital-reticle__ring orbital-reticle__ring--inner"></div>
+          <div class="orbital-callout orbital-callout--top font-mono-tabular">
+            <span>LAT 14.8&deg;N // LON 108.2&deg;E</span>
+          </div>
+          <div class="orbital-callout orbital-callout--mid font-mono-tabular">
+            <span>ATMOS O2: TRACE</span>
+            <span>GRAVITY: 0.92 G</span>
+          </div>
+          <div class="orbital-callout orbital-callout--bot font-mono-tabular">
+            <span>SURFACE TEMP: -42&deg;C</span>
+            <span>COLONY BEACON: ONLINE</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="corner-hud corner-hud--bl font-mono-tabular">
+      <span>ENDLESS SURVIVAL PROTOCOL // REV 2.4</span>
+    </div>
+    <div class="corner-hud corner-hud--br font-mono-tabular">
+      <span>SYS // C11 ENGINE &rarr; WEBGL FUI</span>
     </div>
   </section>
 
   <!-- GAME OVER MODAL -->
-  <section id="gameover-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="gameover-heading">
-    <div class="hud-panel hud-frame w-full max-w-lg rounded-2xl border-rose-500/50 p-6 text-center">
-      <p class="font-mono-tabular text-xs font-bold tracking-[0.2em] text-rose-400">SIGNAL LOST // CRITICAL FAILURE</p>
-      <h2 id="gameover-heading" class="font-display mt-2 text-3xl font-bold text-white">COLONY COLLAPSED</h2>
-      <p class="mt-2 text-sm text-slate-300">Seluruh kolonis NOVA-7 telah gugur dalam misi bertahan hidup.</p>
-      <div id="gameover-summary" class="font-mono-tabular mt-5 grid grid-cols-2 gap-3 rounded-xl border border-slate-800 bg-slate-950/80 p-4 text-left text-xs"></div>
-      <div class="mt-6 flex flex-wrap justify-center gap-3">
-        <button id="btn-gameover-new" class="cta-sweep min-h-[44px] rounded-lg bg-sky-400 px-5 py-2.5 text-xs font-bold tracking-wider text-slate-950">
-          REDEPLOY COLONY
-        </button>
-        <button id="btn-gameover-menu" class="min-h-[44px] rounded-lg border border-slate-700 px-5 py-2.5 text-xs font-semibold text-slate-200 hover:border-slate-500">
-          RETURN TO MENU
-        </button>
+  <section id="gameover-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="gameover-heading">
+    <div class="fui-panel fui-panel--alert modal-card">
+      <p class="modal-kicker font-mono-tabular">SIGNAL LOST // CRITICAL FAILURE</p>
+      <h2 id="gameover-heading" class="modal-title font-display">COLONY COLLAPSED</h2>
+      <p class="modal-desc">Seluruh kolonis NOVA-7 telah gugur dalam misi bertahan hidup.</p>
+      <div id="gameover-summary" class="modal-summary font-mono-tabular"></div>
+      <div class="modal-actions">
+        <button id="btn-gameover-new" class="fui-btn fui-btn--primary" type="button">REDEPLOY COLONY</button>
+        <button id="btn-gameover-menu" class="fui-btn fui-btn--secondary" type="button">RETURN TO MENU</button>
       </div>
     </div>
   </section>
 
   <!-- ACTIVE MISSION CONTROL SHELL -->
-  <div id="dashboard-shell" class="relative z-10 mx-auto hidden max-w-[1440px] space-y-4 p-3 sm:p-5 lg:p-6">
+  <div id="dashboard-shell" class="dashboard-shell hidden">
 
-    <!-- 2. TOP MISSION CONTROL DASHBOARD HEADER -->
-    <header class="hud-panel hud-frame enter-stagger flex flex-wrap items-center justify-between gap-4 rounded-2xl px-4 py-3.5 sm:px-6">
-      <div class="flex flex-wrap items-center gap-4 sm:gap-6">
-        <div>
-          <div class="flex items-center gap-2 text-[11px] font-semibold tracking-[0.16em] text-sky-400">
-            <span class="status-beacon inline-block h-1.5 w-1.5 rounded-full bg-sky-400"></span>
+    <!-- 2. TOP MISSION CONTROL TELEMETRY RIBBON -->
+    <header class="fui-panel fui-frame hud-header">
+      <div class="hud-header__left">
+        <div class="hud-identity">
+          <div class="hud-identity__eyebrow font-mono-tabular">
+            <span class="beacon-dot"></span>
             <span>NOVA-7 COMMAND HUD</span>
           </div>
-          <div class="mt-1 flex flex-wrap items-center gap-2.5">
-            <span class="font-display hud-sol font-bold text-white">SOL&nbsp;<span id="hud-day" class="font-mono-tabular">1</span></span>
-            <span id="hud-status-badge" class="rounded-md px-2.5 py-0.5 text-[11px] font-bold tracking-wider">STABLE</span>
-            <span id="hud-mode-badge" class="hidden rounded-md border border-amber-400/40 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-amber-200">
-              READ-ONLY SNAPSHOT
-            </span>
+          <div class="hud-identity__main">
+            <span class="hud-sol font-display">SOL&nbsp;<span id="hud-day" class="font-mono-tabular">1</span></span>
+            <span id="hud-status-badge" class="status-pill status-pill--stable font-mono-tabular">STABLE</span>
+            <span id="hud-mode-badge" class="mode-pill hidden font-mono-tabular">READ-ONLY SNAPSHOT</span>
           </div>
         </div>
 
-        <div class="hidden h-9 w-px bg-slate-800 md:block"></div>
+        <div class="hud-divider" aria-hidden="true"></div>
 
-        <div class="grid grid-cols-3 gap-4 sm:gap-6">
-          <div>
-            <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">Crew Alive</span>
-            <span id="hud-alive" class="font-mono-tabular text-sm font-bold text-emerald-300">20 / 20</span>
+        <div class="hud-kpis">
+          <div class="hud-kpi">
+            <span class="hud-kpi__label font-mono-tabular">CREW ALIVE</span>
+            <strong id="hud-alive" class="hud-kpi__val tone-emerald font-mono-tabular">20 / 20</strong>
           </div>
-          <div>
-            <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">Structures</span>
-            <span id="hud-buildings" class="font-mono-tabular text-sm font-bold text-sky-300">0 / 50</span>
+          <div class="hud-kpi">
+            <span class="hud-kpi__label font-mono-tabular">STRUCTURES</span>
+            <strong id="hud-buildings" class="hud-kpi__val tone-cyan font-mono-tabular">0 / 50</strong>
           </div>
-          <div>
-            <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">Colony Score</span>
-            <span id="hud-score" class="font-mono-tabular text-sm font-bold text-amber-300">0</span>
+          <div class="hud-kpi">
+            <span class="hud-kpi__label font-mono-tabular">COLONY SCORE</span>
+            <strong id="hud-score" class="hud-kpi__val tone-amber font-mono-tabular">0</strong>
           </div>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
-        <button id="btn-save-game" class="min-h-[40px] rounded-lg border border-slate-700 bg-slate-900/90 px-3.5 py-2 text-xs font-semibold text-slate-200 transition hover:border-sky-400/60 hover:text-white">
-          Save Colony
-        </button>
-        <button id="btn-open-menu" class="min-h-[40px] rounded-lg border border-slate-700 bg-slate-900/90 px-3.5 py-2 text-xs font-semibold text-slate-300 transition hover:border-slate-500 hover:text-white">
-          Main Menu
-        </button>
-        <button id="btn-next-day" title="Shortcut: N" class="cta-sweep min-h-[40px] rounded-lg bg-sky-400 px-4 py-2 text-xs font-bold tracking-wider text-slate-950 shadow-lg shadow-sky-500/15">
-          ADVANCE SOL &rarr;
+      <div class="hud-header__actions">
+        <button id="btn-save-game" class="fui-btn fui-btn--compact" type="button">Save Colony</button>
+        <button id="btn-open-menu" class="fui-btn fui-btn--compact" type="button">Main Menu</button>
+        <button id="btn-next-day" title="Shortcut: N" class="fui-btn fui-btn--primary fui-btn--compact btn-magnetic" type="button">
+          <span class="btn-roll">
+            <span class="btn-roll__primary">ADVANCE SOL &rarr;</span>
+            <span class="btn-roll__hover" aria-hidden="true">SIMULATE +1 SOL &rarr;</span>
+          </span>
         </button>
       </div>
     </header>
 
-    <!-- 9. EVENT NOTIFICATION & SHORTAGE ALERT BAR -->
-    <section id="notification-bar" class="hud-panel enter-stagger flex flex-wrap items-center justify-between gap-3 rounded-xl px-4 py-2.5 text-xs" style="animation-delay: 50ms;" aria-live="polite">
-      <div class="flex min-w-0 items-center gap-3">
-        <span id="event-pill" class="shrink-0 rounded bg-sky-500/15 px-2 py-0.5 font-mono-tabular text-[11px] font-bold text-sky-300">TELEMETRY</span>
-        <p class="truncate text-slate-200">
-          <strong id="event-title" class="font-semibold text-white">Landing Complete</strong>
-          <span class="mx-2 text-slate-600">/</span>
-          <span id="event-desc" class="text-slate-300">Siap menerima perintah sektor NOVA-7.</span>
+    <!-- 3. EVENT COMMS & SHORTAGE ALERT BAR -->
+    <section id="notification-bar" class="fui-panel comms-bar" aria-live="polite">
+      <div class="comms-bar__main">
+        <span id="event-pill" class="comms-pill comms-pill--ok font-mono-tabular">TELEMETRY</span>
+        <p class="comms-text">
+          <strong id="event-title">Landing Complete</strong>
+          <span class="comms-sep">/</span>
+          <span id="event-desc">Siap menerima perintah sektor NOVA-7.</span>
         </p>
       </div>
-      <div id="shortage-badges" class="flex flex-wrap gap-1.5"></div>
+      <div id="shortage-badges" class="shortage-list"></div>
     </section>
 
-    <!-- 4. RESOURCE TELEMETRY STRIP -->
-    <section id="resource-panel" class="enter-stagger grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6" style="animation-delay: 90ms;" aria-label="Colony Resources"></section>
+    <!-- 4. 6-CHANNEL RESOURCE TELEMETRY STRIP -->
+    <section id="resource-panel" class="resource-strip" aria-label="Colony Resources"></section>
 
-    <!-- MAIN COMMAND WORKSPACE -->
-    <main id="workspace-main" class="grid gap-4 lg:grid-cols-12">
+    <!-- 5. MAIN SPLIT COMMAND WORKSPACE -->
+    <main id="workspace-main" class="workspace-grid">
 
-      <!-- 3. INTERACTIVE 10x10 COLONY MAP & SECTOR INSPECTOR (LEFT 5 COLS) -->
-      <section class="hud-panel hud-frame enter-stagger rounded-2xl p-4 sm:p-5 lg:col-span-5" style="animation-delay: 130ms;">
-        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <!-- LEFT COLUMN: 10x10 TACTICAL SURFACE MAP + SECTOR INSPECTOR -->
+      <section class="fui-panel fui-frame surface-panel">
+        <div class="panel-head">
           <div>
-            <h2 class="font-display text-sm font-bold tracking-wider text-white">SURFACE GRID 10&times;10</h2>
-            <p class="text-[11px] text-slate-400">Klik petak atau gunakan tombol panah keyboard</p>
+            <h2 class="panel-title font-display">SURFACE GRID 10&times;10</h2>
+            <p class="panel-sub">Klik sektor peta atau gunakan panah keyboard &bull; Sektor amber siap dieksplorasi</p>
           </div>
-          <span id="map-explored-pill" class="font-mono-tabular rounded-md border border-slate-800 bg-slate-950/90 px-2.5 py-1 text-[11px] text-sky-300">
-            16 / 100
-          </span>
+          <span id="map-explored-pill" class="explored-pill font-mono-tabular">16 / 100</span>
         </div>
 
         <div class="map-shell">
           <div></div>
-          <div id="map-col-rulers" class="map-col-rulers font-mono-tabular text-center text-[10px] text-slate-500" aria-hidden="true"></div>
-          <div id="map-row-rulers" class="map-row-rulers font-mono-tabular flex flex-col justify-around text-right pr-1 text-[10px] text-slate-500" aria-hidden="true"></div>
+          <div id="map-col-rulers" class="map-col-rulers font-mono-tabular" aria-hidden="true"></div>
+          <div id="map-row-rulers" class="map-row-rulers font-mono-tabular" aria-hidden="true"></div>
           <div id="colony-map" class="map-grid" role="grid" aria-label="NOVA-7 10 by 10 Colony Map"></div>
         </div>
 
-        <div class="mt-3 flex flex-wrap items-center gap-x-3.5 gap-y-1 border-t border-slate-800/80 pt-2.5 text-[11px] text-slate-400">
-          <span><strong class="font-mono-tabular text-slate-200">.</strong> Plain</span>
-          <span><strong class="font-mono-tabular text-sky-300">~</strong> Water</span>
-          <span><strong class="font-mono-tabular text-amber-300">*</strong> Mineral</span>
-          <span><strong class="font-mono-tabular text-stone-400">^</strong> Rocky</span>
-          <span><strong class="font-mono-tabular text-slate-500">?</strong> Unexplored</span>
-        </div>
+        <div id="map-legend" class="map-legend" aria-label="Map Terrain Legend"></div>
 
-        <!-- SECTOR INSPECTOR -->
-        <div id="tile-inspector" class="mt-3.5 rounded-xl border border-slate-800 bg-slate-950/85 p-3.5 text-xs"></div>
+        <!-- SECTOR INSPECTOR & ONE-CLICK BLUEPRINT PICKER -->
+        <div id="tile-inspector" class="inspector-box"></div>
       </section>
 
-      <!-- 5, 6, 7, 8, 10. RIGHT TABBED COMMAND DECK (RIGHT 7 COLS) -->
-      <section class="hud-panel enter-stagger flex flex-col rounded-2xl p-4 sm:p-5 lg:col-span-7" style="animation-delay: 160ms;">
-        <nav class="mb-4 flex flex-wrap gap-1.5 border-b border-slate-800 pb-3" aria-label="Command Console Tabs">
-          <button data-tab="buildings" class="tab-btn min-h-[36px] rounded-lg bg-sky-400/15 px-3 py-1.5 text-xs font-semibold text-sky-200 border border-sky-400/35">01 Buildings</button>
-          <button data-tab="population" class="tab-btn min-h-[36px] rounded-lg bg-slate-900/90 px-3 py-1.5 text-xs font-semibold text-slate-400 border border-transparent hover:text-white">02 Population</button>
-          <button data-tab="research" class="tab-btn min-h-[36px] rounded-lg bg-slate-900/90 px-3 py-1.5 text-xs font-semibold text-slate-400 border border-transparent hover:text-white">03 Research</button>
-          <button data-tab="exploration" class="tab-btn min-h-[36px] rounded-lg bg-slate-900/90 px-3 py-1.5 text-xs font-semibold text-slate-400 border border-transparent hover:text-white">04 Exploration</button>
-          <button data-tab="statistics" class="tab-btn min-h-[36px] rounded-lg bg-slate-900/90 px-3 py-1.5 text-xs font-semibold text-slate-400 border border-transparent hover:text-white">05 Statistics</button>
+      <!-- RIGHT COLUMN: 5-TAB FUI COMMAND DECK -->
+      <section class="fui-panel command-panel">
+        <nav class="tab-bar" aria-label="Command Console Tabs">
+          <button data-tab="buildings" class="tab-btn is-active" type="button">01 Buildings</button>
+          <button data-tab="population" class="tab-btn" type="button">02 Population</button>
+          <button data-tab="research" class="tab-btn" type="button">03 Research</button>
+          <button data-tab="exploration" class="tab-btn" type="button">04 Exploration</button>
+          <button data-tab="statistics" class="tab-btn" type="button">05 Statistics</button>
         </nav>
 
-        <div id="tab-buildings" class="tab-panel space-y-3"></div>
-        <div id="tab-population" class="tab-panel hidden space-y-3"></div>
-        <div id="tab-research" class="tab-panel hidden space-y-3"></div>
-        <div id="tab-exploration" class="tab-panel hidden space-y-3"></div>
-        <div id="tab-statistics" class="tab-panel hidden space-y-3"></div>
+        <div class="tab-body">
+          <div id="tab-buildings" class="tab-panel"></div>
+          <div id="tab-population" class="tab-panel hidden"></div>
+          <div id="tab-research" class="tab-panel hidden"></div>
+          <div id="tab-exploration" class="tab-panel hidden"></div>
+          <div id="tab-statistics" class="tab-panel hidden"></div>
+        </div>
       </section>
     </main>
 
-    <!-- QUIET KEYBOARD SHORTCUT BAR -->
-    <footer class="flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-slate-500">
-      <span>Engine: C11 CLI Protocol (<code>space_colony.exe --api</code>)</span>
-      <span class="font-mono-tabular">Shortcuts: [Arrows] Move Sector &bull; [1-5] Switch Tab &bull; [N] Advance Sol</span>
+    <!-- FOOTER PROTOCOL STRIP -->
+    <footer class="hud-footer font-mono-tabular">
+      <span>ENGINE // C11 CLI PROTOCOL (<code>space_colony.exe --api</code>)</span>
+      <span>KEYS: [ARROWS] SECTOR &bull; [1-5] TABS &bull; [N] ADVANCE SOL &bull; [ESC] CLOSE</span>
     </footer>
   </div>
 
