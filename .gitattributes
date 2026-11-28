@@ -1,0 +1,12 @@
+# Normalisasi akhir baris: disimpan LF di dalam repo,
+# checkout mengikuti pengaturan OS masing-masing.
+* text=auto
+
+*.c    text
+*.h    text
+*.md   text
+Makefile text
+
+*.png  binary
+*.jpg  binary
+*.ico  binary

@@ -1,0 +1,24 @@
+# Hasil kompilasi
+build/
+bin/
+*.exe
+*.o
+*.obj
+*.out
+*.dSYM/
+
+# File save dan data runtime
+saves/*.dat
+saves/*.json
+saves/*.tmp
+
+# Editor dan IDE
+.vscode/
+.idea/
+*.swp
+*~
+
+# Sistem operasi
+Thumbs.db
+desktop.ini
+.DS_Store
