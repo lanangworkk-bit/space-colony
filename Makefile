@@ -13,7 +13,8 @@ ENGINE_SRCS = src/game.c \
               src/event.c \
               src/save.c \
               src/statistics.c \
-              src/json_export.c
+              src/json_export.c \
+              src/cli_bridge.c
 
 SRCS = main.c $(ENGINE_SRCS)
 TEST_SRCS = tests/test_engine.c $(ENGINE_SRCS)

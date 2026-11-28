@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SPACE COLONY — The NOVA-7 Survival Project</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="min-h-screen text-slate-100 antialiased">
+
+  <!-- 1. MAIN MENU OVERLAY -->
+  <section id="main-menu" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/90 p-4 backdrop-blur-md">
+    <div class="sci-panel w-full max-w-xl rounded-2xl p-6 sm:p-8">
+      <div class="flex items-center justify-between gap-3">
+        <span class="rounded-full border border-cyan-400/40 bg-cyan-500/10 px-3 py-1 text-xs font-semibold tracking-widest text-cyan-300">
+          SECTOR NOVA-7 // ENDLESS SURVIVAL
+        </span>
+        <span id="menu-engine-badge" class="rounded-full border border-slate-700 bg-slate-900 px-3 py-1 text-xs text-slate-300">
+          Checking engine...
+        </span>
+      </div>
+
+      <h1 class="font-display mt-5 text-3xl font-extrabold tracking-wider text-white sm:text-4xl">
+        SPACE COLONY
+      </h1>
+      <p class="mt-2 text-sm leading-relaxed text-slate-300">
+        Pimpin pendaratan manusia di planet asing <strong>NOVA-7</strong>. Kelola oksigen, air, pangan,
+        energi, pembangunan koloni, riset teknologi, dan ekspedisi permukaan.
+      </p>
+
+      <div id="menu-notice" class="mt-4 hidden rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-xs text-amber-200"></div>
+
+      <div class="mt-6 grid gap-3">
+        <button id="btn-new-game" class="rounded-xl bg-cyan-500 px-5 py-3 text-sm font-bold tracking-wide text-slate-950 transition hover:bg-cyan-400">
+          NEW COLONY (Mulai Koloni Baru)
+        </button>
+        <button id="btn-load-game" class="rounded-xl border border-cyan-400/40 bg-slate-900/80 px-5 py-3 text-sm font-semibold text-cyan-200 transition hover:bg-slate-800">
+          LOAD SAVED COLONY (saves/colony.dat)
+        </button>
+        <button id="btn-preview-sample" class="rounded-xl border border-slate-700 bg-slate-900/50 px-5 py-2.5 text-xs font-semibold text-slate-300 transition hover:border-slate-500 hover:text-white">
+          PREVIEW UI SNAPSHOT (Mode Baca Saja tanpa Binary GCC)
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- GAME OVER MODAL -->
+  <section id="gameover-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/85 p-4 backdrop-blur-sm">
+    <div class="sci-panel w-full max-w-lg rounded-2xl border-rose-500/50 p-6 text-center">
+      <p class="text-xs font-bold tracking-widest text-rose-400">TRANSMISSION LOST</p>
+      <h2 class="font-display mt-2 text-2xl font-bold text-white">COLONY COLLAPSED</h2>
+      <p class="mt-2 text-sm text-slate-300">Seluruh kolonis NOVA-7 telah gugur.</p>
+      <div id="gameover-summary" class="mt-4 grid grid-cols-2 gap-2 rounded-xl bg-slate-900/80 p-4 text-left text-xs"></div>
+      <div class="mt-5 flex justify-center gap-3">
+        <button id="btn-gameover-new" class="rounded-lg bg-cyan-500 px-4 py-2 text-sm font-bold text-slate-950 hover:bg-cyan-400">
+          Mulai Ulang
+        </button>
+        <button id="btn-gameover-menu" class="rounded-lg border border-slate-600 px-4 py-2 text-sm text-slate-200 hover:bg-slate-800">
+          Main Menu
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN APP SHELL -->
+  <div id="dashboard-shell" class="mx-auto hidden max-w-7xl space-y-4 p-4 sm:p-6">
+
+    <!-- 2. COLONY DASHBOARD HEADER -->
+    <header class="sci-panel flex flex-wrap items-center justify-between gap-4 rounded-2xl px-5 py-4">
+      <div class="flex flex-wrap items-center gap-4">
+        <div>
+          <p class="text-[11px] font-semibold tracking-widest text-cyan-400">NOVA-7 COMMAND HUD</p>
+          <div class="flex items-center gap-3">
+            <h1 class="font-display text-xl font-bold text-white sm:text-2xl">SOL <span id="hud-day">1</span></h1>
+            <span id="hud-status-badge" class="rounded-full px-2.5 py-0.5 text-xs font-bold">STABLE</span>
+            <span id="hud-mode-badge" class="hidden rounded-full border border-amber-400/40 bg-amber-500/10 px-2.5 py-0.5 text-[11px] text-amber-200">PREVIEW</span>
+          </div>
+        </div>
+        <div class="hidden h-8 w-px bg-slate-700/70 sm:block"></div>
+        <div class="flex gap-5 text-xs">
+          <div>
+            <span class="block text-slate-400">ALIVE</span>
+            <span id="hud-alive" class="font-mono text-sm font-bold text-emerald-300">20 / 20</span>
+          </div>
+          <div>
+            <span class="block text-slate-400">BUILDINGS</span>
+            <span id="hud-buildings" class="font-mono text-sm font-bold text-sky-300">0 / 50</span>
+          </div>
+          <div>
+            <span class="block text-slate-400">SCORE</span>
+            <span id="hud-score" class="font-mono text-sm font-bold text-amber-300">0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-save-game" class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-200 hover:border-cyan-400/60">
+          Save Game
+        </button>
+        <button id="btn-open-menu" class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-300 hover:border-slate-500">
+          Main Menu
+        </button>
+        <button id="btn-next-day" class="rounded-lg bg-cyan-500 px-4 py-2 text-xs font-bold tracking-wider text-slate-950 shadow-lg shadow-cyan-500/20 hover:bg-cyan-400">
+          NEXT SOL &rarr;
+        </button>
+      </div>
+    </header>
+
+    <!-- 9. EVENT NOTIFICATION & SHORTAGE ALERT -->
+    <section id="notification-bar" class="sci-panel flex flex-wrap items-center justify-between gap-3 rounded-xl px-4 py-3 text-xs">
+      <div class="flex items-center gap-3">
+        <span id="event-pill" class="rounded bg-cyan-500/15 px-2 py-1 font-bold text-cyan-300">LOG</span>
+        <div>
+          <span id="event-title" class="font-semibold text-white">Landing Complete</span>
+          <span class="mx-1.5 text-slate-600">|</span>
+          <span id="event-desc" class="text-slate-300">Menunggu perintah hari pertama.</span>
+        </div>
+      </div>
+      <div id="shortage-badges" class="flex flex-wrap gap-1.5"></div>
+    </section>
+
+    <!-- 4. RESOURCE PANEL -->
+    <section id="resource-panel" class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6"></section>
+
+    <!-- MAIN 2-COLUMN WORKSPACE -->
+    <main class="grid gap-4 lg:grid-cols-12">
+
+      <!-- 3. COLONY MAP & TILE INSPECTOR (LEFT 5 COLS) -->
+      <section class="sci-panel rounded-2xl p-4 lg:col-span-5">
+        <div class="mb-3 flex items-center justify-between">
+          <div>
+            <h2 class="font-display text-sm font-bold tracking-wider text-cyan-300">COLONY MAP 10&times;10</h2>
+            <p class="text-[11px] text-slate-400">Klik petak untuk membangun gedung atau mengirim ekspedisi</p>
+          </div>
+          <span id="map-explored-pill" class="rounded bg-slate-900 px-2 py-1 font-mono text-[11px] text-slate-300">16/100</span>
+        </div>
+
+        <div id="colony-map" class="map-grid"></div>
+
+        <div class="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-400">
+          <span><strong class="text-slate-200">.</strong> Plain</span>
+          <span><strong class="text-sky-300">~</strong> Water</span>
+          <span><strong class="text-amber-300">*</strong> Mineral</span>
+          <span><strong class="text-stone-400">^</strong> Rocky</span>
+          <span><strong class="text-slate-500">?</strong> Unexplored</span>
+        </div>
+
+        <!-- SELECTED TILE INSPECTOR -->
+        <div id="tile-inspector" class="mt-4 rounded-xl border border-slate-800 bg-slate-950/70 p-3.5 text-xs">
+          Pilih petak pada peta di atas untuk melihat detail.
+        </div>
+      </section>
+
+      <!-- RIGHT 7 COLS: TABBED COMMAND CENTER (5, 6, 7, 8, 10) -->
+      <section class="sci-panel flex flex-col rounded-2xl p-4 lg:col-span-7">
+        <nav class="mb-4 flex flex-wrap gap-2 border-b border-slate-800 pb-3">
+          <button data-tab="buildings" class="tab-btn rounded-lg bg-cyan-500/20 px-3 py-1.5 text-xs font-semibold text-cyan-200">Buildings</button>
+          <button data-tab="population" class="tab-btn rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-400 hover:text-white">Population</button>
+          <button data-tab="research" class="tab-btn rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-400 hover:text-white">Research</button>
+          <button data-tab="exploration" class="tab-btn rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-400 hover:text-white">Exploration</button>
+          <button data-tab="statistics" class="tab-btn rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-400 hover:text-white">Statistics</button>
+        </nav>
+
+        <!-- 6. BUILDING MANAGEMENT -->
+        <div id="tab-buildings" class="tab-panel space-y-3"></div>
+
+        <!-- 5. POPULATION PANEL -->
+        <div id="tab-population" class="tab-panel hidden space-y-3"></div>
+
+        <!-- 7. RESEARCH PANEL -->
+        <div id="tab-research" class="tab-panel hidden space-y-3"></div>
+
+        <!-- 8. EXPLORATION PANEL -->
+        <div id="tab-exploration" class="tab-panel hidden space-y-3"></div>
+
+        <!-- 10. STATISTICS PANEL -->
+        <div id="tab-statistics" class="tab-panel hidden space-y-3"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

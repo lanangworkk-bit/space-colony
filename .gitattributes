@@ -5,6 +5,12 @@
 *.c    text
 *.h    text
 *.md   text
+*.html text
+*.css  text
+*.js   text
+*.json text
+*.py   text
+*.ps1  text
 Makefile text
 
 *.png  binary

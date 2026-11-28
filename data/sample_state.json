@@ -1,0 +1,195 @@
+{
+  "ok": true,
+  "isPreview": true,
+  "message": "Preview Snapshot Hari ke-4 dimuat (Mode Read-Only sebelum binary C dikompilasi).",
+  "event": {
+    "type": 4,
+    "title": "Resource Discovery",
+    "description": "Surface scouts found mineral veins (+35 Material, +15 Research)."
+  },
+  "shortage": {
+    "food": false,
+    "water": false,
+    "oxygen": false,
+    "energy": false
+  },
+  "buildingCosts": [30, 40, 40, 45, 50, 60, 55, 50],
+  "state": {
+    "day": 4,
+    "isRunning": true,
+    "status": "STABLE",
+    "resources": {
+      "food": 182,
+      "water": 238,
+      "oxygen": 195,
+      "energy": 164,
+      "material": 155,
+      "researchPoints": 41
+    },
+    "dailyFlow": {
+      "production": {"food": 23, "water": 28, "oxygen": 23, "energy": 28, "material": 8, "researchPoints": 18},
+      "consumption": {"food": 20, "water": 20, "oxygen": 20, "energy": 0, "material": 0, "researchPoints": 0},
+      "maintenance": {"food": 0, "water": 0, "oxygen": 0, "energy": 15, "material": 3, "researchPoints": 0}
+    },
+    "statistics": {
+      "daysSurvived": 4,
+      "alivePopulation": 20,
+      "totalDeaths": 0,
+      "activeBuildings": 5,
+      "totalBuildings": 5,
+      "exploredTiles": 18,
+      "totalExplorations": 2,
+      "unlockedTechnologies": 1,
+      "score": 1465
+    },
+    "colonists": [
+      {"id": 0, "name": "Colonist-01", "health": 100, "morale": 84, "productivity": 100, "occupation": "ENGINEER", "isAlive": true},
+      {"id": 1, "name": "Colonist-02", "health": 100, "morale": 84, "productivity": 100, "occupation": "SCIENTIST", "isAlive": true},
+      {"id": 2, "name": "Colonist-03", "health": 98, "morale": 82, "productivity": 100, "occupation": "FARMER", "isAlive": true},
+      {"id": 3, "name": "Colonist-04", "health": 100, "morale": 84, "productivity": 100, "occupation": "TECHNICIAN", "isAlive": true},
+      {"id": 4, "name": "Colonist-05", "health": 94, "morale": 80, "productivity": 100, "occupation": "WORKER", "isAlive": true},
+      {"id": 5, "name": "Colonist-06", "health": 86, "morale": 79, "productivity": 99, "occupation": "ENGINEER", "isAlive": true},
+      {"id": 6, "name": "Colonist-07", "health": 100, "morale": 84, "productivity": 100, "occupation": "SCIENTIST", "isAlive": true},
+      {"id": 7, "name": "Colonist-08", "health": 100, "morale": 84, "productivity": 100, "occupation": "FARMER", "isAlive": true},
+      {"id": 8, "name": "Colonist-09", "health": 92, "morale": 81, "productivity": 100, "occupation": "TECHNICIAN", "isAlive": true},
+      {"id": 9, "name": "Colonist-10", "health": 100, "morale": 84, "productivity": 100, "occupation": "WORKER", "isAlive": true}
+    ],
+    "buildings": [
+      {"id": 0, "name": "Power Generator", "type": "POWER_GENERATOR", "x": 4, "y": 4, "level": 1, "health": 100, "production": 20, "maintenance": 3, "isActive": true},
+      {"id": 1, "name": "Farm", "type": "FARM", "x": 5, "y": 4, "level": 1, "health": 100, "production": 20, "maintenance": 3, "isActive": true},
+      {"id": 2, "name": "Water Extractor", "type": "WATER_EXTRACTOR", "x": 3, "y": 5, "level": 1, "health": 100, "production": 20, "maintenance": 3, "isActive": true},
+      {"id": 3, "name": "Oxygen Generator", "type": "OXYGEN_GENERATOR", "x": 4, "y": 5, "level": 1, "health": 92, "production": 15, "maintenance": 4, "isActive": true},
+      {"id": 4, "name": "Research Lab", "type": "RESEARCH_LAB", "x": 5, "y": 5, "level": 1, "health": 100, "production": 10, "maintenance": 5, "isActive": true}
+    ],
+    "technologies": [
+      {"id": 0, "name": "Hydroponics I", "cost": 25, "prerequisiteId": -1, "isUnlocked": true},
+      {"id": 1, "name": "Deep Ice Drill", "cost": 30, "prerequisiteId": -1, "isUnlocked": false},
+      {"id": 2, "name": "Solar Array Upgrade", "cost": 30, "prerequisiteId": -1, "isUnlocked": false},
+      {"id": 3, "name": "Atmospheric Filter", "cost": 35, "prerequisiteId": 1, "isUnlocked": false},
+      {"id": 4, "name": "Hydroponics II", "cost": 45, "prerequisiteId": 0, "isUnlocked": false},
+      {"id": 5, "name": "Structural Alloy", "cost": 40, "prerequisiteId": 2, "isUnlocked": false}
+    ],
+    "map": [
+      [
+        {"x":0,"y":0,"type":"PLAIN","buildingId":-1,"isExplored":false},
+        {"x":1,"y":0,"type":"ROCKY","buildingId":-1,"isExplored":false},
+        {"x":2,"y":0,"type":"PLAIN","buildingId":-1,"isExplored":false},
+        {"x":3,"y":0,"type":"MINERAL_DEPOSIT","buildingId":-1,"isExplored":false},
+        {"x":4,"y":0,"type":"PLAIN","buildingId":-1,"isExplored":false},
+        {"x":5,"y":0,"type":"PLAIN","buildingId":-1,"isExplored":false},
+        {"x":6,"y":0,"type":"WATER_SOURCE","buildingId":-1,"isExplored":false},
+        {"x":7,"y":0,"type":"PLAIN","buildingId":-1,"isExplored":false},
+        {"x":8,"y":0,"type":"ROCKY","buildingId":-1,"isExplored":false},
+        {"x":9,"y":0,"type":"PLAIN","buildingId":-1,"isExplored":false}
+      ],
+      [
+        {"x":0,"y":1,"type":"PLAIN","buildingId":-1,"isExplored":false},
+        {"x":1,"y":1,"type":"WATER_SOURCE","buildingId":-1,"isExplored":false},
+        {"x":2,"y":1,"type":"PLAIN","buildingId":-1,"isExplored":false},
+        {"x":3,"y":1,"type":"PLAIN","buildingId":-1,"isExplored":false},
+        {"x":4,"y":1,"type":"MINERAL_DEPOSIT","buildingId":-1,"isExplored":false},
+        {"x":5,"y":1,"type":"PLAIN","buildingId":-1,"isExplored":false},
+        {"x":6,"y":1,"type":"PLAIN","buildingId":-1,"isExplored":false},
+        {"x":7,"y":1,"type":"ROCKY","buildingId":-1,"isExplored":false},
+        {"x":8,"y":1,"type":"PLAIN","buildingId":-1,"isExplored":false},
+        {"x":9,"y":1,"type":"MINERAL_DEPOSIT","buildingId":-1,"isExplored":false}
+      ],
+      [
+        {"x":0,"y":2,"type":"ROCKY","buildingId":-1,"isExplored":false},
+        {"x":1,"y":2,"type":"PLAIN","buildingId":-1,"isExplored":false},
+        {"x":2,"y":2,"type":"PLAIN","buildingId":-1,"isExplored":false},
+        {"x":3,"y":2,"type":"PLAIN","buildingId":-1,"isExplored":false},
+        {"x":4,"y":2,"type":"MINERAL_DEPOSIT","buildingId":-1,"isExplored":true},
+        {"x":5,"y":2,"type":"PLAIN","buildingId":-1,"isExplored":false},
+        {"x":6,"y":2,"type":"WATER_SOURCE","buildingId":-1,"isExplored":false},
+        {"x":7,"y":2,"type":"PLAIN","buildingId":-1,"isExplored":false},
+        {"x":8,"y":2,"type":"PLAIN","buildingId":-1,"isExplored":false},
+        {"x":9,"y":2,"type":"PLAIN","buildingId":-1,"isExplored":false}
+      ],
+      [
+        {"x":0,"y":3,"type":"PLAIN","buildingId":-1,"isExplored":false},
+        {"x":1,"y":3,"type":"MINERAL_DEPOSIT","buildingId":-1,"isExplored":false},
+        {"x":2,"y":3,"type":"PLAIN","buildingId":-1,"isExplored":true},
+        {"x":3,"y":3,"type":"PLAIN","buildingId":-1,"isExplored":true},
+        {"x":4,"y":3,"type":"MINERAL_DEPOSIT","buildingId":-1,"isExplored":true},
+        {"x":5,"y":3,"type":"PLAIN","buildingId":-1,"isExplored":true},
+        {"x":6,"y":3,"type":"PLAIN","buildingId":-1,"isExplored":true},
+        {"x":7,"y":3,"type":"ROCKY","buildingId":-1,"isExplored":false},
+        {"x":8,"y":3,"type":"PLAIN","buildingId":-1,"isExplored":false},
+        {"x":9,"y":3,"type":"WATER_SOURCE","buildingId":-1,"isExplored":false}
+      ],
+      [
+        {"x":0,"y":4,"type":"PLAIN","buildingId":-1,"isExplored":false},
+        {"x":1,"y":4,"type":"PLAIN","buildingId":-1,"isExplored":false},
+        {"x":2,"y":4,"type":"PLAIN","buildingId":-1,"isExplored":false},
+        {"x":3,"y":4,"type":"PLAIN","buildingId":-1,"isExplored":true},
+        {"x":4,"y":4,"type":"PLAIN","buildingId":0,"isExplored":true},
+        {"x":5,"y":4,"type":"PLAIN","buildingId":1,"isExplored":true},
+        {"x":6,"y":4,"type":"ROCKY","buildingId":-1,"isExplored":true},
+        {"x":7,"y":4,"type":"PLAIN","buildingId":-1,"isExplored":false},
+        {"x":8,"y":4,"type":"MINERAL_DEPOSIT","buildingId":-1,"isExplored":false},
+        {"x":9,"y":4,"type":"PLAIN","buildingId":-1,"isExplored":false}
+      ],
+      [
+        {"x":0,"y":5,"type":"WATER_SOURCE","buildingId":-1,"isExplored":false},
+        {"x":1,"y":5,"type":"PLAIN","buildingId":-1,"isExplored":false},
+        {"x":2,"y":5,"type":"ROCKY","buildingId":-1,"isExplored":false},
+        {"x":3,"y":5,"type":"WATER_SOURCE","buildingId":2,"isExplored":true},
+        {"x":4,"y":5,"type":"PLAIN","buildingId":3,"isExplored":true},
+        {"x":5,"y":5,"type":"PLAIN","buildingId":4,"isExplored":true},
+        {"x":6,"y":5,"type":"PLAIN","buildingId":-1,"isExplored":true},
+        {"x":7,"y":5,"type":"PLAIN","buildingId":-1,"isExplored":false},
+        {"x":8,"y":5,"type":"PLAIN","buildingId":-1,"isExplored":false},
+        {"x":9,"y":5,"type":"ROCKY","buildingId":-1,"isExplored":false}
+      ],
+      [
+        {"x":0,"y":6,"type":"PLAIN","buildingId":-1,"isExplored":false},
+        {"x":1,"y":6,"type":"ROCKY","buildingId":-1,"isExplored":false},
+        {"x":2,"y":6,"type":"PLAIN","buildingId":-1,"isExplored":false},
+        {"x":3,"y":6,"type":"PLAIN","buildingId":-1,"isExplored":true},
+        {"x":4,"y":6,"type":"MINERAL_DEPOSIT","buildingId":-1,"isExplored":true},
+        {"x":5,"y":6,"type":"PLAIN","buildingId":-1,"isExplored":true},
+        {"x":6,"y":6,"type":"WATER_SOURCE","buildingId":-1,"isExplored":true},
+        {"x":7,"y":6,"type":"PLAIN","buildingId":-1,"isExplored":false},
+        {"x":8,"y":6,"type":"PLAIN","buildingId":-1,"isExplored":false},
+        {"x":9,"y":6,"type":"PLAIN","buildingId":-1,"isExplored":false}
+      ],
+      [
+        {"x":0,"y":7,"type":"PLAIN","buildingId":-1,"isExplored":false},
+        {"x":1,"y":7,"type":"PLAIN","buildingId":-1,"isExplored":false},
+        {"x":2,"y":7,"type":"MINERAL_DEPOSIT","buildingId":-1,"isExplored":false},
+        {"x":3,"y":7,"type":"PLAIN","buildingId":-1,"isExplored":false},
+        {"x":4,"y":7,"type":"PLAIN","buildingId":-1,"isExplored":false},
+        {"x":5,"y":7,"type":"ROCKY","buildingId":-1,"isExplored":false},
+        {"x":6,"y":7,"type":"PLAIN","buildingId":-1,"isExplored":false},
+        {"x":7,"y":7,"type":"PLAIN","buildingId":-1,"isExplored":false},
+        {"x":8,"y":7,"type":"WATER_SOURCE","buildingId":-1,"isExplored":false},
+        {"x":9,"y":7,"type":"PLAIN","buildingId":-1,"isExplored":false}
+      ],
+      [
+        {"x":0,"y":8,"type":"MINERAL_DEPOSIT","buildingId":-1,"isExplored":false},
+        {"x":1,"y":8,"type":"PLAIN","buildingId":-1,"isExplored":false},
+        {"x":2,"y":8,"type":"PLAIN","buildingId":-1,"isExplored":false},
+        {"x":3,"y":8,"type":"WATER_SOURCE","buildingId":-1,"isExplored":false},
+        {"x":4,"y":8,"type":"PLAIN","buildingId":-1,"isExplored":false},
+        {"x":5,"y":8,"type":"PLAIN","buildingId":-1,"isExplored":false},
+        {"x":6,"y":8,"type":"MINERAL_DEPOSIT","buildingId":-1,"isExplored":false},
+        {"x":7,"y":8,"type":"PLAIN","buildingId":-1,"isExplored":false},
+        {"x":8,"y":8,"type":"PLAIN","buildingId":-1,"isExplored":false},
+        {"x":9,"y":8,"type":"ROCKY","buildingId":-1,"isExplored":false}
+      ],
+      [
+        {"x":0,"y":9,"type":"PLAIN","buildingId":-1,"isExplored":false},
+        {"x":1,"y":9,"type":"ROCKY","buildingId":-1,"isExplored":false},
+        {"x":2,"y":9,"type":"PLAIN","buildingId":-1,"isExplored":false},
+        {"x":3,"y":9,"type":"PLAIN","buildingId":-1,"isExplored":false},
+        {"x":4,"y":9,"type":"PLAIN","buildingId":-1,"isExplored":false},
+        {"x":5,"y":9,"type":"WATER_SOURCE","buildingId":-1,"isExplored":false},
+        {"x":6,"y":9,"type":"PLAIN","buildingId":-1,"isExplored":false},
+        {"x":7,"y":9,"type":"ROCKY","buildingId":-1,"isExplored":false},
+        {"x":8,"y":9,"type":"PLAIN","buildingId":-1,"isExplored":false},
+        {"x":9,"y":9,"type":"PLAIN","buildingId":-1,"isExplored":false}
+      ]
+    ]
+  }
+}

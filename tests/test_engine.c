@@ -11,6 +11,7 @@
 #include "save.h"
 #include "statistics.h"
 #include "json_export.h"
+#include "cli_bridge.h"
 
 static void testInitGame(void) {
     struct Game g;
@@ -169,6 +170,11 @@ static void testJsonExport(void) {
     printf("[PASS] testJsonExport\n");
 }
 
+static void testCliBridge(void) {
+    assert(WEB_SESSION_PATH[0] != '\0');
+    printf("[PASS] testCliBridge\n");
+}
+
 int main(void) {
     printf("=== RUNNING SPACE COLONY ENGINE TESTS ===\n");
     testInitGame();
@@ -178,6 +184,7 @@ int main(void) {
     testEvents();
     testSaveAndLoadValidation();
     testJsonExport();
+    testCliBridge();
     printf("=== ALL TESTS PASSED SUCCESSFULLY! ===\n");
     return 0;
 }
