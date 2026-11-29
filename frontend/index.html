@@ -12,7 +12,7 @@
 <body>
   <a href="#workspace-main" class="skip-link">Skip to Mission Control</a>
 
-  <!-- Persistent WebGL Exoplanet NOVA-7 & Orbital Starfield Canvas -->
+  <!-- Persistent Bump-Mapped WebGL Exoplanet NOVA-7 & Orbital Starfield Canvas -->
   <canvas id="gl-canvas" aria-hidden="true"></canvas>
   <div class="fui-atmosphere" aria-hidden="true"></div>
   <div class="fui-scanlines" aria-hidden="true"></div>
@@ -27,19 +27,21 @@
       <div class="boot-loader__track">
         <div id="loader-bar" class="boot-loader__bar"></div>
       </div>
-      <p class="boot-loader__sub font-mono-tabular">ESTABLISHING C11 SURVIVAL KERNEL LINK</p>
+      <p class="boot-loader__sub font-mono-tabular">MOUNTING 2K SURFACE TEXTURES &amp; C11 KERNEL</p>
     </div>
   </div>
 
   <!-- Choreographed Screen Curtain -->
   <div id="curtain" class="orbital-curtain" aria-hidden="true">
     <div class="orbital-curtain__panel">
-      <span class="orbital-curtain__label font-mono-tabular">SECTOR LINK // TRANSITION</span>
+      <span class="orbital-curtain__label font-mono-tabular">ORBITAL DROP // TELEMETRY HANDOFF</span>
     </div>
   </div>
 
-  <!-- 1. MAIN MENU OVERLAY (FOUR-CORNERS POSTER HERO + 3D EXOPLANET) -->
+  <!-- 1. MAIN MENU OVERLAY (CINEMATIC KEY-ART + TEXTURED 3D EXOPLANET) -->
   <section id="main-menu" class="menu-stage" aria-label="Main Menu">
+    <div id="hero-backdrop" class="hero-backdrop" aria-hidden="true"></div>
+
     <!-- Four Corners Framing -->
     <div class="corner-hud corner-hud--tl font-mono-tabular">
       <span class="beacon-dot"></span>
@@ -52,8 +54,8 @@
     </div>
 
     <div class="menu-grid">
-      <!-- Left Column: Poster Title & Launch Controls -->
-      <div class="menu-copy">
+      <!-- Left Column: Brushed-Titanium & Smoked-Glass Command Plaque -->
+      <div class="command-plaque fui-frame">
         <p class="menu-eyebrow font-mono-tabular">
           MISSION DIRECTIVE // ENDLESS SURVIVAL
         </p>
@@ -63,8 +65,8 @@
         </h1>
         <p class="menu-lead">
           Komando pendaratan koloni manusia di permukaan eksplanet <strong>NOVA-7</strong>.
-          Jaga keseimbangan oksigen, air, pangan, dan daya listrik, kelola awak kolonis,
-          bangun infrastruktur, serta pimpin ekspedisi permukaan.
+          Jaga pasokan oksigen, air, pangan, dan daya fusi, kelola awak spesialis,
+          dirikan kompleks biodome, serta pimpin ekspedisi permukaan.
         </p>
 
         <div class="menu-specs">
@@ -73,12 +75,12 @@
             <strong class="spec-value font-mono-tabular">C11 Native Binary</strong>
           </div>
           <div class="spec-item">
-            <span class="spec-label font-mono-tabular">SURFACE GRID</span>
+            <span class="spec-label font-mono-tabular">SURFACE DIORAMA</span>
             <strong class="spec-value font-mono-tabular">10 &times; 10 Sectors</strong>
           </div>
           <div class="spec-item">
             <span class="spec-label font-mono-tabular">INITIAL CREW</span>
-            <strong class="spec-value font-mono-tabular">20 Colonists</strong>
+            <strong class="spec-value font-mono-tabular">20 Specialists</strong>
           </div>
         </div>
 
@@ -108,7 +110,7 @@
         </div>
       </div>
 
-      <!-- Right Column: Open Frame Around Rotating 3D WebGL Exoplanet NOVA-7 -->
+      <!-- Right Column: Open Frame Around Rotating Textured 3D WebGL Exoplanet NOVA-7 -->
       <div class="menu-planet-viewport" aria-hidden="true">
         <div class="orbital-reticle">
           <div class="orbital-reticle__ring orbital-reticle__ring--outer"></div>
@@ -129,10 +131,10 @@
     </div>
 
     <div class="corner-hud corner-hud--bl font-mono-tabular">
-      <span>ENDLESS SURVIVAL PROTOCOL // REV 2.4</span>
+      <span>ENDLESS SURVIVAL PROTOCOL // REV 3.0 AAA</span>
     </div>
     <div class="corner-hud corner-hud--br font-mono-tabular">
-      <span>SYS // C11 ENGINE &rarr; WEBGL FUI</span>
+      <span>SYS // C11 ENGINE &rarr; BUMP-MAPPED 3D WEBGL</span>
     </div>
   </section>
 
@@ -217,26 +219,31 @@
     <!-- 5. MAIN SPLIT COMMAND WORKSPACE -->
     <main id="workspace-main" class="workspace-grid">
 
-      <!-- LEFT COLUMN: 10x10 TACTICAL SURFACE MAP + SECTOR INSPECTOR -->
+      <!-- LEFT COLUMN: 2.5D / 2D 10x10 PHOTOREALISTIC SURFACE DIORAMA + SECTOR INSPECTOR -->
       <section class="fui-panel fui-frame surface-panel">
         <div class="panel-head">
           <div>
-            <h2 class="panel-title font-display">SURFACE GRID 10&times;10</h2>
-            <p class="panel-sub">Klik sektor peta atau gunakan panah keyboard &bull; Sektor amber siap dieksplorasi</p>
+            <h2 class="panel-title font-display">SURFACE SECTOR 10&times;10</h2>
+            <p class="panel-sub">Klik petak atau pakai panah keyboard &bull; Sektor amber siap dieksplorasi</p>
           </div>
-          <span id="map-explored-pill" class="explored-pill font-mono-tabular">16 / 100</span>
+          <div class="panel-head__controls">
+            <button id="btn-toggle-cam" class="cam-toggle font-mono-tabular" type="button">2.5D DIORAMA</button>
+            <span id="map-explored-pill" class="explored-pill font-mono-tabular">16 / 100</span>
+          </div>
         </div>
 
-        <div class="map-shell">
-          <div></div>
-          <div id="map-col-rulers" class="map-col-rulers font-mono-tabular" aria-hidden="true"></div>
-          <div id="map-row-rulers" class="map-row-rulers font-mono-tabular" aria-hidden="true"></div>
-          <div id="colony-map" class="map-grid" role="grid" aria-label="NOVA-7 10 by 10 Colony Map"></div>
+        <div id="map-board-stage" class="map-board-stage">
+          <div class="map-shell">
+            <div></div>
+            <div id="map-col-rulers" class="map-col-rulers font-mono-tabular" aria-hidden="true"></div>
+            <div id="map-row-rulers" class="map-row-rulers font-mono-tabular" aria-hidden="true"></div>
+            <div id="colony-map" class="map-grid" role="grid" aria-label="NOVA-7 10 by 10 Colony Map"></div>
+          </div>
         </div>
 
         <div id="map-legend" class="map-legend" aria-label="Map Terrain Legend"></div>
 
-        <!-- SECTOR INSPECTOR & ONE-CLICK BLUEPRINT PICKER -->
+        <!-- PHOTOREALISTIC SECTOR INSPECTOR & 8-CARD BLUEPRINT DECK -->
         <div id="tile-inspector" class="inspector-box"></div>
       </section>
 
@@ -244,7 +251,7 @@
       <section class="fui-panel command-panel">
         <nav class="tab-bar" aria-label="Command Console Tabs">
           <button data-tab="buildings" class="tab-btn is-active" type="button">01 Buildings</button>
-          <button data-tab="population" class="tab-btn" type="button">02 Population</button>
+          <button data-tab="population" class="tab-btn" type="button">02 Crew Roster</button>
           <button data-tab="research" class="tab-btn" type="button">03 Research</button>
           <button data-tab="exploration" class="tab-btn" type="button">04 Exploration</button>
           <button data-tab="statistics" class="tab-btn" type="button">05 Statistics</button>

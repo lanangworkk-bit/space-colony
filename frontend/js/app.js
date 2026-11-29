@@ -2,15 +2,30 @@
   "use strict";
 
   const BUILDING_TYPES = [
-    { id: 0, key: "HABITAT", name: "Habitat", defaultCost: 30, role: "Housing" },
-    { id: 1, key: "FARM", name: "Farm", defaultCost: 40, role: "+Food" },
-    { id: 2, key: "WATER_EXTRACTOR", name: "Water Extractor", defaultCost: 40, role: "+Water" },
-    { id: 3, key: "OXYGEN_GENERATOR", name: "Oxygen Generator", defaultCost: 45, role: "+Oxygen" },
-    { id: 4, key: "POWER_GENERATOR", name: "Power Generator", defaultCost: 50, role: "+Energy" },
-    { id: 5, key: "RESEARCH_LAB", name: "Research Lab", defaultCost: 60, role: "+Research" },
-    { id: 6, key: "MEDICAL_CENTER", name: "Medical Center", defaultCost: 55, role: "+Health" },
-    { id: 7, key: "RECREATION_CENTER", name: "Recreation Center", defaultCost: 50, role: "+Morale" }
+    { id: 0, key: "HABITAT", name: "Habitat", defaultCost: 30, role: "Housing", asset: "assets/bldg_habitat.jpg" },
+    { id: 1, key: "FARM", name: "Farm", defaultCost: 40, role: "+Food", asset: "assets/bldg_farm.jpg" },
+    { id: 2, key: "WATER_EXTRACTOR", name: "Water Extractor", defaultCost: 40, role: "+Water", asset: "assets/bldg_water_extractor.jpg" },
+    { id: 3, key: "OXYGEN_GENERATOR", name: "Oxygen Generator", defaultCost: 45, role: "+Oxygen", asset: "assets/bldg_oxygen_generator.jpg" },
+    { id: 4, key: "POWER_GENERATOR", name: "Power Generator", defaultCost: 50, role: "+Energy", asset: "assets/bldg_power_generator.jpg" },
+    { id: 5, key: "RESEARCH_LAB", name: "Research Lab", defaultCost: 60, role: "+Research", asset: "assets/bldg_research_lab.jpg" },
+    { id: 6, key: "MEDICAL_CENTER", name: "Medical Center", defaultCost: 55, role: "+Health", asset: "assets/bldg_medical_center.jpg" },
+    { id: 7, key: "RECREATION_CENTER", name: "Recreation Center", defaultCost: 50, role: "+Morale", asset: "assets/bldg_recreation_center.jpg" }
   ];
+
+  const TERRAIN_ASSETS = {
+    PLAIN: "assets/terrain_plain.jpg",
+    WATER_SOURCE: "assets/terrain_water.jpg",
+    MINERAL_DEPOSIT: "assets/terrain_mineral.jpg",
+    ROCKY: "assets/terrain_rocky.jpg"
+  };
+
+  const CREW_ASSETS = {
+    ENGINEER: "assets/crew_engineer.jpg",
+    SCIENTIST: "assets/crew_scientist.jpg",
+    FARMER: "assets/crew_farmer.jpg",
+    TECHNICIAN: "assets/crew_technician.jpg",
+    WORKER: "assets/crew_worker.jpg"
+  };
 
   const OCCUPATIONS = [
     { id: 0, key: "ENGINEER", label: "Engineer" },
@@ -29,47 +44,13 @@
     researchPoints: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v5l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/><path d="M8.5 15h7"/></svg>'
   };
 
-  function getTerrainSvg(kind, size) {
-    const w = size || 20;
-    const h = size || 20;
-    switch (kind) {
-      case "WATER_SOURCE":
-        return `<svg width="${w}" height="${h}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 10c2.2-2 4.4-2 6.6 0s4.4 2 6.6 0 3.3-1.4 4.8 0"/><path d="M3 15.5c2.2-2 4.4-2 6.6 0s4.4 2 6.6 0 3.3-1.4 4.8 0"/><circle cx="12" cy="5.5" r="1.5" fill="currentColor" stroke="none"/></svg>`;
-      case "MINERAL_DEPOSIT":
-        return `<svg width="${w}" height="${h}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><polygon points="12,3 17,9 14,20 10,20 7,9" fill="currentColor" fill-opacity="0.18"/><polygon points="12,3 17,9 14,20 10,20 7,9"/><path d="M7 9h10M12 3v17"/></svg>`;
-      case "ROCKY":
-        return `<svg width="${w}" height="${h}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><polygon points="3,19 9,7 14,15 17,11 21,19" fill="currentColor" fill-opacity="0.22"/><polygon points="3,19 9,7 14,15 17,11 21,19"/></svg>`;
-      case "FRONTIER":
-        return `<svg width="${w}" height="${h}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 9V5h4M16 5h4v4M4 15v4h4M16 19h4v-4"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/></svg>`;
-      case "FOG":
-        return `<svg width="${w}" height="${h}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6" stroke-dasharray="3 3"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>`;
-      default:
-        return `<svg width="${w}" height="${h}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 17h14M8 13h8" opacity="0.75"/><circle cx="12" cy="8.5" r="1.4" fill="currentColor" stroke="none" opacity="0.65"/></svg>`;
+  function getFogSvg(kind, size) {
+    const w = size || 16;
+    const h = size || 16;
+    if (kind === "FRONTIER") {
+      return `<svg width="${w}" height="${h}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 9V5h4M16 5h4v4M4 15v4h4M16 19h4v-4"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/></svg>`;
     }
-  }
-
-  function getBuildingSvg(typeKey, size) {
-    const w = size || 22;
-    const h = size || 22;
-    switch (typeKey) {
-      case "HABITAT":
-        return `<svg width="${w}" height="${h}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16"/><path d="M6 19v-5a6 6 0 0 1 12 0v5" fill="currentColor" fill-opacity="0.16"/><path d="M6 19v-5a6 6 0 0 1 12 0v5"/><path d="M10 19v-4h4v4M9 12h6"/></svg>`;
-      case "FARM":
-        return `<svg width="${w}" height="${h}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="13" width="16" height="6" rx="1.5" fill="currentColor" fill-opacity="0.14"/><rect x="4" y="13" width="16" height="6" rx="1.5"/><path d="M12 13V6M12 9c2.5-2.5 5-2 5-2s0 2.8-2.5 4M12 10C9.5 7.5 7 8 7 8s0 2.8 2.5 4"/></svg>`;
-      case "WATER_EXTRACTOR":
-        return `<svg width="${w}" height="${h}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11M8 8l4 4 4-4"/><path d="M5 19h14M7 14h10l1 5H6l1-5Z" fill="currentColor" fill-opacity="0.18"/></svg>`;
-      case "OXYGEN_GENERATOR":
-        return `<svg width="${w}" height="${h}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="12" r="4" fill="currentColor" fill-opacity="0.15"/><circle cx="15.5" cy="12" r="4" fill="currentColor" fill-opacity="0.15"/><circle cx="8.5" cy="12" r="4"/><circle cx="15.5" cy="12" r="4"/><path d="M5 19h14"/></svg>`;
-      case "POWER_GENERATOR":
-        return `<svg width="${w}" height="${h}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><polygon points="12,3 19,8 19,16 12,21 5,16 5,8" fill="currentColor" fill-opacity="0.15"/><polygon points="12,3 19,8 19,16 12,21 5,16 5,8"/><path d="M13 7 9 13h4l-1 4 4-6h-4l1-4Z" fill="currentColor" stroke="none"/></svg>`;
-      case "RESEARCH_LAB":
-        return `<svg width="${w}" height="${h}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16a7 7 0 0 1 11-9L9 14"/><path d="m14 9 4-4M18 5h-2M18 5v2M7 19h10l-1-3H8l-1 3Z"/></svg>`;
-      case "MEDICAL_CENTER":
-        return `<svg width="${w}" height="${h}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2" fill="currentColor" fill-opacity="0.15"/><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M12 8.5v7M8.5 12h7" stroke-width="2.2"/></svg>`;
-      case "RECREATION_CENTER":
-      default:
-        return `<svg width="${w}" height="${h}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><polygon points="12,4 19,9 19,19 5,19 5,9" fill="currentColor" fill-opacity="0.15"/><polygon points="12,4 19,9 19,19 5,19 5,9"/><circle cx="12" cy="13" r="2.6"/></svg>`;
-    }
+    return `<svg width="${w}" height="${h}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6" stroke-dasharray="3 3"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>`;
   }
 
   const stateStore = {
@@ -80,7 +61,8 @@
     isPreview: false,
     isBusy: false,
     engineReady: false,
-    planetModeTarget: 0
+    planetModeTarget: 0,
+    isDiorama: window.innerWidth > 1024
   };
 
   function el(id) {
@@ -115,15 +97,13 @@
       const p = Math.min(1, (now - startTime) / duration);
       const eased = 1 - Math.pow(1 - p, 3);
       element.textContent = String(Math.round(startVal + (targetVal - startVal) * eased));
-      if (p < 1) {
-        requestAnimationFrame(step);
-      }
+      if (p < 1) requestAnimationFrame(step);
     }
     requestAnimationFrame(step);
   }
 
   /* =========================================================
-     BOOT LOADER & CHOREOGRAPHED CURTAIN TRANSITION
+     BOOT LOADER & CURTAIN TRANSITION
   ========================================================= */
   function runBootLoader() {
     const loader = el("loader");
@@ -148,7 +128,7 @@
       if (p < 1) {
         requestAnimationFrame(tick);
       } else {
-        setTimeout(() => loader.classList.add("is-done"), 110);
+        setTimeout(() => loader.classList.add("is-done"), 100);
       }
     }
     requestAnimationFrame(tick);
@@ -182,18 +162,24 @@
   }
 
   /* =========================================================
-     WEBGL1 GLSL EXOPLANET NOVA-7 + STARFIELD SHADER (WITH 2D FALLBACK)
+     REAL TEXTURE- & BUMP-MAPPED 3D WEBGL EXOPLANET NOVA-7
   ========================================================= */
   function initPlanetCanvas() {
     const canvas = el("gl-canvas");
     if (!canvas) return;
 
+    const heroBackdrop = el("hero-backdrop");
     const mouse = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 };
     let modeCurrent = 0;
 
     window.addEventListener("pointermove", (e) => {
       mouse.tx = e.clientX / Math.max(1, window.innerWidth);
       mouse.ty = e.clientY / Math.max(1, window.innerHeight);
+      if (heroBackdrop && !prefersReducedMotion()) {
+        const bx = ((mouse.tx - 0.5) * -14).toFixed(1);
+        const by = ((mouse.ty - 0.5) * -10).toFixed(1);
+        heroBackdrop.style.transform = `translate3d(${bx}px, ${by}px, 0)`;
+      }
     }, { passive: true });
 
     const gl = canvas.getContext("webgl", { alpha: false, antialias: false, powerPreference: "high-performance" });
@@ -218,6 +204,8 @@
       uniform vec2 uRes;
       uniform vec2 uMouse;
       uniform float uMode;
+      uniform sampler2D uAlbedo;
+      uniform sampler2D uClouds;
 
       float hash21(vec2 p) {
         p = fract(p * vec2(123.34, 456.21));
@@ -225,101 +213,101 @@
         return fract(p.x * p.y);
       }
 
-      float noise(vec2 p) {
-        vec2 i = floor(p);
-        vec2 f = fract(p);
-        f = f * f * (3.0 - 2.0 * f);
-        float a = hash21(i);
-        float b = hash21(i + vec2(1.0, 0.0));
-        float c = hash21(i + vec2(0.0, 1.0));
-        float d = hash21(i + vec2(1.0, 1.0));
-        return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
-      }
-
-      float fbm(vec2 p) {
-        float v = 0.0;
-        float a = 0.5;
-        for (int i = 0; i < 4; i++) {
-          v += a * noise(p);
-          p = p * 2.07 + vec2(1.7, 9.2);
-          a *= 0.5;
-        }
-        return v;
+      float luma(vec3 c) {
+        return dot(c, vec3(0.299, 0.587, 0.114));
       }
 
       void main() {
         float aspect = uRes.x / max(1.0, uRes.y);
         vec2 p = (vUv - 0.5) * vec2(aspect, 1.0);
 
-        // Deep cosmos base + subtle nebula
-        vec3 space = vec3(0.012, 0.022, 0.045);
-        float neb = fbm(p * 1.4 + vec2(uTime * 0.01, -uTime * 0.008));
-        space += vec3(0.0, 0.045, 0.085) * smoothstep(0.35, 0.9, neb);
+        // Deep cosmos void + subtle cyan-slate nebula glow
+        vec3 space = vec3(0.010, 0.018, 0.036);
+        float neb = sin(p.x * 2.1 + uTime * 0.02) * cos(p.y * 1.9 - uTime * 0.015);
+        space += vec3(0.0, 0.035, 0.075) * smoothstep(-0.2, 0.95, neb);
 
-        // Crisp multi-layer stars
-        vec2 starUv = p * 42.0 + (uMouse - 0.5) * 0.35;
+        // Crisp multi-layer twinkling stars
+        vec2 starUv = p * 46.0 + (uMouse - 0.5) * 0.35;
         vec2 sg = floor(starUv);
         vec2 sf = fract(starUv) - 0.5;
         float sr = hash21(sg);
-        if (sr > 0.92) {
+        if (sr > 0.915) {
           float d = length(sf);
-          float tw = 0.65 + 0.35 * sin(uTime * 2.2 + sr * 40.0);
-          space += vec3(0.7, 0.92, 1.0) * smoothstep(0.14, 0.01, d) * tw * 0.9;
+          float tw = 0.65 + 0.35 * sin(uTime * 2.1 + sr * 40.0);
+          space += vec3(0.75, 0.93, 1.0) * smoothstep(0.14, 0.01, d) * tw * 0.92;
         }
 
-        // Planet placement: Hero right side when uMode=0, lower-right horizon dimmed when uMode=1
-        vec2 centerMenu = vec2(aspect > 1.05 ? 0.34 * aspect : 0.0, aspect > 1.05 ? 0.0 : -0.18);
+        vec2 centerMenu = vec2(aspect > 1.05 ? 0.33 * aspect : 0.0, aspect > 1.05 ? 0.0 : -0.18);
         vec2 centerDash = vec2(0.42 * aspect, -0.44);
         vec2 center = mix(centerMenu, centerDash, uMode) + (uMouse - 0.5) * vec2(-0.045, 0.035);
-        float radius = mix(aspect > 1.05 ? 0.35 : 0.25, 0.54, uMode);
+        float radius = mix(aspect > 1.05 ? 0.36 : 0.25, 0.55, uMode);
 
         vec2 dVec = p - center;
         float dist = length(dVec);
 
         // Outer Rayleigh atmosphere halo
-        float halo = exp(-max(0.0, dist - radius) * 9.5);
-        space += vec3(0.02, 0.58, 0.88) * halo * mix(0.62, 0.22, uMode);
+        float halo = exp(-max(0.0, dist - radius) * 8.5);
+        space += vec3(0.02, 0.62, 0.92) * halo * mix(0.68, 0.22, uMode);
 
         if (dist < radius) {
           float z = sqrt(max(0.0, radius * radius - dist * dist));
           vec3 N = normalize(vec3(dVec, z));
-          float spin = uTime * 0.055;
-          float lon = atan(N.x, N.z) + spin;
+
+          // Axial tilt & longitude/latitude spherical projection
+          float lon = atan(N.x, N.z);
           float lat = asin(clamp(N.y, -1.0, 1.0));
-          vec2 sphereUv = vec2(lon * 1.4, lat * 2.6);
+          float uBase = fract(lon / 6.2831853 + uTime * 0.012 + 0.5);
+          float vBase = clamp(lat / 3.1415926 + 0.5, 0.01, 0.99);
+          vec2 texUv = vec2(uBase, vBase);
 
-          float terrain = fbm(sphereUv * 2.2);
-          float craters = fbm(sphereUv * 7.5 + 3.1);
-          float clouds = fbm(sphereUv * 3.0 + vec2(uTime * 0.025, 0.0));
+          vec3 texCol = texture2D(uAlbedo, texUv).rgb;
 
-          // Basalt plains, oxidized iron ridges, cryo-basins
-          vec3 colBasalt = vec3(0.055, 0.095, 0.16);
-          vec3 colRegolith = vec3(0.16, 0.24, 0.34);
-          vec3 colOre = vec3(0.38, 0.27, 0.16);
-          vec3 surf = mix(colBasalt, colRegolith, smoothstep(0.32, 0.68, terrain));
-          surf = mix(surf, colOre, smoothstep(0.62, 0.82, craters) * 0.65);
+          // Bump-mapped normal perturbation from albedo relief
+          float eps = 0.0022;
+          float hC = luma(texCol);
+          float hX = luma(texture2D(uAlbedo, vec2(fract(uBase + eps), vBase)).rgb);
+          float hY = luma(texture2D(uAlbedo, vec2(uBase, clamp(vBase + eps, 0.01, 0.99))).rgb);
 
-          // Thin high-altitude ice clouds
-          surf = mix(surf, vec3(0.68, 0.90, 1.0), smoothstep(0.58, 0.85, clouds) * 0.24);
+          vec3 up = abs(N.y) < 0.98 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
+          vec3 T = normalize(cross(up, N));
+          vec3 B = cross(N, T);
+          vec3 bumpN = normalize(N + (T * (hC - hX) + B * (hC - hY)) * 4.2);
 
-          vec3 L = normalize(vec3(-0.72, 0.42, 0.55));
-          float diff = max(dot(N, L), 0.0);
-          float terminator = smoothstep(-0.08, 0.22, dot(N, L));
+          // Color-grade planet NOVA-7: oxidized iron crust, volcanic basalt, & cryo-basins
+          vec3 crust = mix(vec3(0.09, 0.14, 0.22), texCol * vec3(1.08, 0.86, 0.78), 0.85);
+          float cryoMask = smoothstep(0.62, 0.85, hC);
+          crust = mix(crust, vec3(0.58, 0.86, 0.98), cryoMask * 0.35);
 
-          // Colony night-side beacon clusters on dark hemisphere
-          float cityMask = smoothstep(0.75, 0.88, fbm(sphereUv * 9.0 + 11.4)) * (1.0 - terminator);
-          vec3 nightLights = vec3(1.0, 0.68, 0.2) * cityMask * 0.85;
+          // Cloud layer spinning slightly faster
+          float uCloud = fract(lon / 6.2831853 + uTime * 0.02 + 0.22);
+          float cloudVal = luma(texture2D(uClouds, vec2(uCloud, vBase)).rgb);
+          float cloudShadow = luma(texture2D(uClouds, vec2(fract(uCloud - 0.006), vBase)).rgb);
 
-          float fresnel = pow(1.0 - max(dot(N, vec3(0.0, 0.0, 1.0)), 0.0), 3.0);
-          vec3 rim = vec3(0.0, 0.85, 1.0) * fresnel * (0.45 + 0.65 * terminator);
+          vec3 L = normalize(vec3(-0.72, 0.38, 0.58));
+          float diff = max(dot(bumpN, L), 0.0);
+          float terminator = smoothstep(-0.08, 0.24, dot(N, L));
 
-          vec3 planetCol = surf * (0.08 + 1.15 * diff) + rim + nightLights;
-          space = mix(space, planetCol, 0.96);
+          // Specular ocean/ice glint
+          vec3 H = normalize(L + vec3(0.0, 0.0, 1.0));
+          float spec = pow(max(dot(bumpN, H), 0.0), 28.0) * (0.18 + 0.5 * cryoMask);
+
+          vec3 litSurface = crust * (0.06 + 1.25 * diff * (1.0 - cloudShadow * 0.35)) + vec3(0.45, 0.82, 1.0) * spec;
+          litSurface = mix(litSurface, vec3(0.84, 0.94, 1.0) * (0.12 + 1.05 * terminator), smoothstep(0.28, 0.82, cloudVal) * 0.42);
+
+          // Night-side glowing colony grids in dark craters/basins
+          float nightFactor = 1.0 - smoothstep(-0.15, 0.16, dot(N, L));
+          float cityCluster = smoothstep(0.52, 0.74, 1.0 - hC) * smoothstep(0.55, 0.85, sin(uBase * 95.0) * cos(vBase * 65.0));
+          vec3 nightLights = vec3(1.0, 0.68, 0.22) * cityCluster * nightFactor * 1.15;
+
+          // Cyan-blue Rayleigh atmospheric Fresnel rim
+          float fresnel = pow(1.0 - max(dot(N, vec3(0.0, 0.0, 1.0)), 0.0), 3.1);
+          vec3 rim = vec3(0.0, 0.86, 1.0) * fresnel * (0.38 + 0.72 * terminator);
+
+          vec3 planetCol = litSurface + nightLights + rim;
+          space = mix(space, planetCol, 0.98);
         }
 
-        // Dim background smoothly during active gameplay dashboard so HUD contrast stays crystal clear
-        space *= mix(1.0, 0.32, uMode);
-
+        space *= mix(1.0, 0.3, uMode);
         gl_FragColor = vec4(space, 1.0);
       }
     `;
@@ -357,6 +345,37 @@
     gl.enableVertexAttribArray(aPos);
     gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
 
+    function createPlanetTexture(unit, url, fallbackPixel) {
+      const tex = gl.createTexture();
+      gl.activeTexture(unit);
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texImage2D(
+        gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE,
+        new Uint8Array(fallbackPixel)
+      );
+
+      const img = new Image();
+      img.onload = () => {
+        gl.activeTexture(unit);
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+        if (prefersReducedMotion()) draw(performance.now());
+      };
+      img.src = url;
+      return tex;
+    }
+
+    createPlanetTexture(gl.TEXTURE0, "assets/planet_albedo.jpg", [112, 62, 46, 255]);
+    createPlanetTexture(gl.TEXTURE1, "assets/planet_clouds.jpg", [255, 255, 255, 36]);
+
+    gl.uniform1i(gl.getUniformLocation(prog, "uAlbedo"), 0);
+    gl.uniform1i(gl.getUniformLocation(prog, "uClouds"), 1);
+
     const uTime = gl.getUniformLocation(prog, "uTime");
     const uRes = gl.getUniformLocation(prog, "uRes");
     const uMouse = gl.getUniformLocation(prog, "uMouse");
@@ -372,7 +391,7 @@
     resize();
     window.addEventListener("resize", () => {
       resize();
-      if (prefersReducedMotion()) draw(0);
+      if (prefersReducedMotion()) draw(performance.now());
     });
 
     const startTime = performance.now();
@@ -453,9 +472,9 @@
       ctx.save();
       ctx.globalAlpha = 1 - mode * 0.68;
       const grad = ctx.createRadialGradient(px - r * 0.35, py - r * 0.35, r * 0.1, px, py, r * 1.2);
-      grad.addColorStop(0, "#24577a");
-      grad.addColorStop(0.65, "#0d2238");
-      grad.addColorStop(0.85, "#040b16");
+      grad.addColorStop(0, "#75422f");
+      grad.addColorStop(0.65, "#24161a");
+      grad.addColorStop(0.85, "#060b14");
       grad.addColorStop(1, "rgba(0, 229, 255, 0)");
 
       ctx.fillStyle = grad;
@@ -505,7 +524,7 @@
   }
 
   /* =========================================================
-     API DISPATCH & GAME HELPERS (100% C11 BACKEND)
+     API DISPATCH & HELPERS (100% C11 BACKEND)
   ========================================================= */
   function getBuildingCost(typeId) {
     const costs = stateStore.envelope && stateStore.envelope.buildingCosts;
@@ -515,9 +534,8 @@
     return BUILDING_TYPES[typeId] ? BUILDING_TYPES[typeId].defaultCost : 0;
   }
 
-  function getBuildingTypeKey(typeName) {
-    if (BUILDING_TYPES.some((t) => t.key === typeName)) return typeName;
-    return "HABITAT";
+  function getBuildingSpec(typeName) {
+    return BUILDING_TYPES.find((t) => t.key === typeName) || BUILDING_TYPES[0];
   }
 
   function isFrontierTile(map, x, y) {
@@ -604,6 +622,7 @@
     renderHeader(game);
     renderShortages(env.shortage);
     renderResources(game);
+    syncCameraToggle();
     renderMapLegend();
     renderMap(game);
     renderTileInspector(game);
@@ -613,6 +632,15 @@
     renderExplorationTab(game);
     renderStatisticsTab(game);
     renderGameOverModal(game);
+  }
+
+  function syncCameraToggle() {
+    const stage = el("map-board-stage");
+    const btn = el("btn-toggle-cam");
+    if (!stage || !btn) return;
+    stage.classList.toggle("is-diorama", stateStore.isDiorama);
+    btn.classList.toggle("is-diorama", stateStore.isDiorama);
+    btn.textContent = stateStore.isDiorama ? "2.5D DIORAMA" : "2D TOP-DOWN";
   }
 
   function renderHeader(game) {
@@ -697,20 +725,14 @@
   function renderMapLegend() {
     const legend = el("map-legend");
     if (!legend || legend.childElementCount > 0) return;
-    const entries = [
-      { kind: "PLAIN", label: "Plain", cls: "tone-sky" },
-      { kind: "WATER_SOURCE", label: "Water", cls: "tone-cyan" },
-      { kind: "MINERAL_DEPOSIT", label: "Mineral", cls: "tone-amber" },
-      { kind: "ROCKY", label: "Rocky", cls: "" },
-      { kind: "FRONTIER", label: "Frontier", cls: "tone-amber" },
-      { kind: "FOG", label: "Unexplored", cls: "" }
-    ];
-    legend.innerHTML = entries.map((e) => `
-      <span class="legend-item ${e.cls}">
-        ${getTerrainSvg(e.kind, 14)}
-        <span>${e.label}</span>
-      </span>
-    `).join("");
+    legend.innerHTML = `
+      <span class="legend-item"><img src="${TERRAIN_ASSETS.PLAIN}" alt="" class="legend-swatch"><span>Plain</span></span>
+      <span class="legend-item"><img src="${TERRAIN_ASSETS.WATER_SOURCE}" alt="" class="legend-swatch"><span>Water Ice</span></span>
+      <span class="legend-item"><img src="${TERRAIN_ASSETS.MINERAL_DEPOSIT}" alt="" class="legend-swatch"><span>Mineral Vein</span></span>
+      <span class="legend-item"><img src="${TERRAIN_ASSETS.ROCKY}" alt="" class="legend-swatch"><span>Rocky Cliff</span></span>
+      <span class="legend-item tone-amber">${getFogSvg("FRONTIER", 14)}<span>Frontier</span></span>
+      <span class="legend-item">${getFogSvg("FOG", 14)}<span>Unexplored</span></span>
+    `;
   }
 
   function renderMapRulers() {
@@ -745,39 +767,31 @@
         if (!tile.isExplored) {
           const frontier = isFrontierTile(game.map, x, y);
           classes += frontier ? " tile--frontier" : " tile--fog";
-          contentHtml = getTerrainSvg(frontier ? "FRONTIER" : "FOG", 18);
+          contentHtml = getFogSvg(frontier ? "FRONTIER" : "FOG", 16);
           btn.title = `(${x}, ${y}) ${frontier ? "FRONTIER — SIAP DIEKSPLORASI" : "UNEXPLORED"}`;
-        } else if (tile.buildingId !== -1 && buildingById.has(tile.buildingId)) {
-          const b = buildingById.get(tile.buildingId);
-          const online = b.isActive && b.health > 0;
-          const bKey = getBuildingTypeKey(b.type);
-          classes += online ? " tile--built-ok" : " tile--built-off";
-          contentHtml = `
-            ${getBuildingSvg(bKey, 20)}
-            <span class="tile-led ${online ? "tile-led--on" : "tile-led--off"}"></span>
-            <span class="tile-hp"><span class="tile-hp__fill" style="width:${b.health}%"></span></span>
-          `;
-          btn.title = `(${x}, ${y}) ${b.name} L${b.level} (${b.health}% HP)`;
         } else {
-          switch (tile.type) {
-            case "WATER_SOURCE":
-              classes += " tile--water";
-              contentHtml = getTerrainSvg("WATER_SOURCE", 19);
-              break;
-            case "MINERAL_DEPOSIT":
-              classes += " tile--mineral";
-              contentHtml = getTerrainSvg("MINERAL_DEPOSIT", 19);
-              break;
-            case "ROCKY":
-              classes += " tile--rocky";
-              contentHtml = getTerrainSvg("ROCKY", 19);
-              break;
-            default:
-              classes += " tile--plain";
-              contentHtml = getTerrainSvg("PLAIN", 18);
-              break;
+          const terrainCls = {
+            WATER_SOURCE: " tile--water",
+            MINERAL_DEPOSIT: " tile--mineral",
+            ROCKY: " tile--rocky"
+          }[tile.type] || " tile--plain";
+          classes += terrainCls;
+
+          if (tile.buildingId !== -1 && buildingById.has(tile.buildingId)) {
+            const b = buildingById.get(tile.buildingId);
+            const online = b.isActive && b.health > 0;
+            const spec = getBuildingSpec(b.type);
+            classes += online ? " tile--built-ok" : " tile--built-off";
+            contentHtml = `
+              <img src="${spec.asset}" alt="${escapeHtml(b.name)}" class="tile-bldg-img">
+              <span class="tile-lvl font-mono-tabular">L${b.level}</span>
+              <span class="tile-led ${online ? "tile-led--on" : "tile-led--off"}"></span>
+              <span class="tile-hp"><span class="tile-hp__fill" style="width:${b.health}%"></span></span>
+            `;
+            btn.title = `(${x}, ${y}) ${b.name} L${b.level} (${b.health}% HP)`;
+          } else {
+            btn.title = `(${x}, ${y}) ${tile.type}`;
           }
-          btn.title = `(${x}, ${y}) ${tile.type}`;
         }
 
         if (isSelected) classes += " selected";
@@ -827,11 +841,11 @@
       : null;
 
     if (building) {
-      const bKey = getBuildingTypeKey(building.type);
+      const spec = getBuildingSpec(building.type);
       box.innerHTML = `
         <div class="inspector-head">
-          <div style="display:flex;align-items:center;gap:10px;">
-            <span class="building-card__icon">${getBuildingSvg(bKey, 20)}</span>
+          <div class="inspector-preview">
+            <img src="${spec.asset}" alt="${escapeHtml(building.name)}" class="inspector-thumb">
             <div>
               <p class="inspector-title">${escapeHtml(building.name)} <span class="font-mono-tabular tone-cyan">#${building.id} (${x}, ${y})</span></p>
               <p class="inspector-sub font-mono-tabular">
@@ -852,12 +866,16 @@
       return;
     }
 
+    const terrainAsset = TERRAIN_ASSETS[tile.type] || TERRAIN_ASSETS.PLAIN;
     if (tile.type === "ROCKY") {
       box.innerHTML = `
         <div class="inspector-head">
-          <div>
-            <p class="inspector-title font-mono-tabular">SECTOR (${x}, ${y}) &mdash; ROCKY BASALT</p>
-            <p class="inspector-sub">Permukaan berbatu padat; konstruksi gedung tidak diizinkan oleh engine C11.</p>
+          <div class="inspector-preview">
+            <img src="${terrainAsset}" alt="Rocky Terrain" class="inspector-thumb">
+            <div>
+              <p class="inspector-title font-mono-tabular">SECTOR (${x}, ${y}) &mdash; ROCKY BASALT</p>
+              <p class="inspector-sub">Permukaan tebing berbatu padat; konstruksi gedung tidak diizinkan oleh engine C11.</p>
+            </div>
           </div>
         </div>
       `;
@@ -867,9 +885,12 @@
     const materialAvail = game.resources.material;
     box.innerHTML = `
       <div class="inspector-head">
-        <div>
-          <p class="inspector-title font-mono-tabular">SECTOR (${x}, ${y}) &mdash; ${tile.type}</p>
-          <p class="inspector-sub">Klik blueprint di bawah untuk langsung mendirikan struktur.</p>
+        <div class="inspector-preview">
+          <img src="${terrainAsset}" alt="${escapeHtml(tile.type)}" class="inspector-thumb">
+          <div>
+            <p class="inspector-title font-mono-tabular">SECTOR (${x}, ${y}) &mdash; ${tile.type}</p>
+            <p class="inspector-sub">Pilih salah satu cetak biru fasilitas 3D di bawah untuk langsung membangun.</p>
+          </div>
         </div>
         <span class="inspector-badge font-mono-tabular">CLEAR FOR BUILD</span>
       </div>
@@ -879,7 +900,7 @@
           const affordable = materialAvail >= cost;
           return `
             <button type="button" class="blueprint-card" data-build-type="${t.id}" title="${t.name} (${cost} Material)">
-              <span class="blueprint-card__icon">${getBuildingSvg(t.key, 19)}</span>
+              <img src="${t.asset}" alt="${t.name}" class="blueprint-card__thumb">
               <span class="blueprint-card__body">
                 <span class="blueprint-card__name">${t.name}</span>
                 <span class="blueprint-card__meta font-mono-tabular">
@@ -906,7 +927,7 @@
       panel.innerHTML = `
         <div class="empty-state">
           <strong>Belum ada struktur aktif di NOVA-7</strong>
-          <span>Pilih sektor kosong pada peta 10&times;10 di sebelah kiri, lalu klik salah satu kartu Blueprint konstruksi.</span>
+          <span>Pilih sektor kosong pada diorama 10&times;10 di sebelah kiri, lalu klik salah satu cetak biru bangunan.</span>
         </div>
       `;
       return;
@@ -916,12 +937,12 @@
       <div class="building-list">
         ${game.buildings.map((b) => {
           const online = b.isActive && b.health > 0;
-          const bKey = getBuildingTypeKey(b.type);
+          const spec = getBuildingSpec(b.type);
           const hpClass = b.health > 60 ? "bg-emerald" : b.health > 30 ? "bg-amber" : "bg-rose";
           return `
             <article class="building-card">
               <div class="building-card__head">
-                <span class="building-card__icon">${getBuildingSvg(bKey, 20)}</span>
+                <img src="${spec.asset}" alt="${escapeHtml(b.name)}" class="building-card__thumb">
                 <div>
                   <div class="building-card__meta">
                     <strong style="color:#fff;">${escapeHtml(b.name)}</strong>
@@ -958,46 +979,44 @@
     const panel = el("tab-population");
     panel.innerHTML = `
       <div class="crew-toolbar">
-        <span>Manifest awak: <strong class="font-mono-tabular" style="color:#fff;">${game.statistics.alivePopulation}</strong> hidup dari ${game.colonists.length}</span>
+        <span>Manifest spesialis: <strong class="font-mono-tabular" style="color:#fff;">${game.statistics.alivePopulation}</strong> aktif dari ${game.colonists.length}</span>
         <button id="btn-sort-health" class="fui-btn fui-btn--secondary fui-btn--compact" type="button">
           Sort Kesehatan Kritis
         </button>
       </div>
-      <div class="table-scroll">
-        <table class="crew-table">
-          <thead>
-            <tr>
-              <th>Colonist</th>
-              <th>Health</th>
-              <th>Morale</th>
-              <th>Prod</th>
-              <th>Role Assignment</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${game.colonists.map((c) => `
-              <tr class="${c.isAlive ? "" : "is-dead"}">
-                <td>
-                  <strong style="color:#fff;">${escapeHtml(c.name)}</strong>
-                  <span class="font-mono-tabular" style="color:var(--muted);font-size:10px;">#${c.id}</span>
-                </td>
-                <td>
-                  <div style="display:flex;align-items:center;gap:8px;">
-                    <span class="hp-track" style="width:52px;"><span class="hp-fill ${c.health < 50 ? "bg-rose" : "bg-emerald"}" style="width:${c.health}%"></span></span>
-                    <span class="font-mono-tabular ${c.health < 50 ? "tone-rose" : "tone-emerald"}">${c.health}%</span>
+      <div class="crew-grid">
+        ${game.colonists.map((c) => {
+          const portrait = CREW_ASSETS[c.occupation] || CREW_ASSETS.WORKER;
+          const hpColor = c.health < 50 ? "bg-rose" : "bg-emerald";
+          const hpTone = c.health < 50 ? "tone-rose" : "tone-emerald";
+          return `
+            <article class="crew-card ${c.isAlive ? "" : "is-dead"}">
+              <img src="${portrait}" alt="${escapeHtml(c.name)}" class="crew-portrait">
+              <div class="crew-card__info">
+                <div class="crew-card__head">
+                  <span class="crew-card__name">${escapeHtml(c.name)}</span>
+                  <span class="mini-tag font-mono-tabular">#${c.id}</span>
+                </div>
+                <div class="crew-bars font-mono-tabular">
+                  <div>
+                    <div class="crew-bar-label"><span>HP</span><strong class="${hpTone}">${c.health}%</strong></div>
+                    <div class="crew-bar-track"><span class="hp-fill ${hpColor}" style="width:${c.health}%"></span></div>
                   </div>
-                </td>
-                <td class="font-mono-tabular tone-cyan">${c.morale}%</td>
-                <td class="font-mono-tabular tone-amber">${c.productivity}</td>
-                <td>
+                  <div>
+                    <div class="crew-bar-label"><span>MORALE</span><strong class="tone-cyan">${c.morale}%</strong></div>
+                    <div class="crew-bar-track"><span class="hp-fill bg-cyan" style="width:${c.morale}%"></span></div>
+                  </div>
+                </div>
+                <div class="crew-card__foot">
+                  <span class="font-mono-tabular tone-amber">PROD ${c.productivity}</span>
                   <select data-cid="${c.id}" aria-label="Pekerjaan ${escapeHtml(c.name)}" ${c.isAlive ? "" : "disabled"} class="job-select">
                     ${OCCUPATIONS.map((o) => `<option value="${o.id}" ${o.key === c.occupation ? "selected" : ""}>${o.label}</option>`).join("")}
                   </select>
-                </td>
-              </tr>
-            `).join("")}
-          </tbody>
-        </table>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join("")}
       </div>
     `;
 
@@ -1069,8 +1088,33 @@
       <div class="exp-box">
         <h3 class="panel-title font-display">SURFACE EXPEDITION DISPATCH</h3>
         <p class="panel-sub" style="margin-top:6px;line-height:1.6;">
-          Kirim tim kolonis ke sektor yang bersebelahan langsung dengan wilayah terbuka. Deposit mineral dan sumber air memberi bonus suplai; medan berbatu memiliki risiko cedera awak.
+          Kirim tim kolonis ke sektor berbatas langsung dengan wilayah terbuka. Pilih koordinat X/Y atau klik cepat salah satu Frontier Sector.
         </p>
+
+        <div class="recon-biomes">
+          <div class="recon-card">
+            <img src="${TERRAIN_ASSETS.WATER_SOURCE}" alt="Water Ice" class="recon-card__img">
+            <div>
+              <span class="recon-card__title tone-cyan">Cryo Aquifer</span>
+              <span class="recon-card__note">+Water Bonus</span>
+            </div>
+          </div>
+          <div class="recon-card">
+            <img src="${TERRAIN_ASSETS.MINERAL_DEPOSIT}" alt="Mineral Vein" class="recon-card__img">
+            <div>
+              <span class="recon-card__title tone-amber">Mineral Vein</span>
+              <span class="recon-card__note">+Material Supply</span>
+            </div>
+          </div>
+          <div class="recon-card">
+            <img src="${TERRAIN_ASSETS.ROCKY}" alt="Rocky Ridge" class="recon-card__img">
+            <div>
+              <span class="recon-card__title tone-rose">Basalt Hazard</span>
+              <span class="recon-card__note">Risk: Crew Injury</span>
+            </div>
+          </div>
+        </div>
+
         <div class="exp-form">
           <label class="exp-label">
             Target X (0&ndash;9)
@@ -1124,22 +1168,27 @@
   function renderStatisticsTab(game) {
     const s = game.statistics;
     const rows = [
-      ["Days Survived", `${s.daysSurvived} Sol`, ""],
-      ["Alive Population", `${s.alivePopulation} / ${game.colonists.length}`, "tone-emerald"],
-      ["Total Deaths", `${s.totalDeaths}`, s.totalDeaths > 0 ? "tone-rose" : ""],
-      ["Active Structures", `${s.activeBuildings} / ${s.totalBuildings}`, "tone-cyan"],
-      ["Surface Explored", `${s.exploredTiles} / 100 tiles`, "tone-sky"],
-      ["Expeditions Sent", `${s.totalExplorations}`, "tone-amber"],
-      ["Techs Unlocked", `${s.unlockedTechnologies} / ${game.technologies.length}`, "tone-violet"],
-      ["Colony Score", `${s.score} pts`, "tone-amber"]
+      { label: "Days Survived", val: `${s.daysSurvived} Sol`, tone: "", pct: Math.min(100, s.daysSurvived * 4), bar: "bg-cyan" },
+      { label: "Alive Population", val: `${s.alivePopulation} / ${game.colonists.length}`, tone: "tone-emerald", pct: Math.round((s.alivePopulation / Math.max(1, game.colonists.length)) * 100), bar: "bg-emerald" },
+      { label: "Total Deaths", val: `${s.totalDeaths}`, tone: s.totalDeaths > 0 ? "tone-rose" : "", pct: Math.min(100, s.totalDeaths * 10), bar: "bg-rose" },
+      { label: "Active Structures", val: `${s.activeBuildings} / ${s.totalBuildings}`, tone: "tone-cyan", pct: s.totalBuildings ? Math.round((s.activeBuildings / s.totalBuildings) * 100) : 0, bar: "bg-sky" },
+      { label: "Surface Explored", val: `${s.exploredTiles} / 100 tiles`, tone: "tone-sky", pct: s.exploredTiles, bar: "bg-cyan" },
+      { label: "Expeditions Sent", val: `${s.totalExplorations}`, tone: "tone-amber", pct: Math.min(100, s.totalExplorations * 5), bar: "bg-amber" },
+      { label: "Techs Unlocked", val: `${s.unlockedTechnologies} / ${game.technologies.length}`, tone: "tone-violet", pct: game.technologies.length ? Math.round((s.unlockedTechnologies / game.technologies.length) * 100) : 0, bar: "bg-violet" },
+      { label: "Colony Score", val: `${s.score} pts`, tone: "tone-amber", pct: Math.min(100, Math.round(s.score / 20)), bar: "bg-amber" }
     ];
 
     el("tab-statistics").innerHTML = `
       <div class="stats-grid">
-        ${rows.map(([label, val, tone]) => `
+        ${rows.map((r) => `
           <div class="stat-card">
-            <span class="stat-card__label">${label}</span>
-            <strong class="stat-card__val font-mono-tabular ${tone}">${val}</strong>
+            <div class="stat-card__top">
+              <span class="stat-card__label">${r.label}</span>
+              <strong class="stat-card__val font-mono-tabular ${r.tone}">${r.val}</strong>
+            </div>
+            <div class="stat-card__bar">
+              <div class="stat-card__fill ${r.bar}" style="width:${r.pct}%"></div>
+            </div>
           </div>
         `).join("")}
       </div>
@@ -1167,7 +1216,6 @@
     document.querySelectorAll(".tab-btn").forEach((b) => {
       b.classList.toggle("is-active", b.getAttribute("data-tab") === target);
     });
-
     document.querySelectorAll(".tab-panel").forEach((p) => {
       p.classList.toggle("hidden", p.id !== `tab-${target}`);
     });
@@ -1219,6 +1267,15 @@
     initPlanetCanvas();
     setupMagneticButtons();
     setupKeyboardShortcuts();
+    syncCameraToggle();
+
+    const camBtn = el("btn-toggle-cam");
+    if (camBtn) {
+      camBtn.addEventListener("click", () => {
+        stateStore.isDiorama = !stateStore.isDiorama;
+        syncCameraToggle();
+      });
+    }
 
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
